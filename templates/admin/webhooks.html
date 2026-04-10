@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+{% block title %}Webhooks{% endblock %}
+{% block nav_webhooks %}active{% endblock %}
+{% block page_title %}Webhooks{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Webhooks</h1>
+                <p class="text-slate-500 text-sm mt-1">Configure webhook endpoints for event notifications.</p>
+            </div>
+            <button onclick="openCreateWebhook()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:add-circle-linear" width="18"></iconify-icon>New Webhook
+            </button>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="wh-table"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    async function load() {
+        LoadingSpinner.show('wh-table');
+        const res = await API.get('webhooks');
+        DataTable.render('wh-table', {
+            columns: [
+                { key: 'url', label: 'URL', render: (v) => `<span class="font-medium text-blue-600 text-xs">${v || ''}</span>` },
+                { key: 'events', label: 'Events', render: (v) => `<span class="text-xs text-slate-500">${v || ''}</span>` },
+                { key: 'status', label: 'Status', render: (v) => StatusBadge(v || 'active') },
+                { key: 'failure_count', label: 'Failures', render: (v) => `<span class="text-xs ${(v && v > 0) ? 'text-rose-600 font-medium' : 'text-slate-400'}">${v || 0}</span>` },
+            ],
+            data: API.items(res),
+            actions: [
+                { label: 'Test', icon: 'solar:play-linear', onClick: async (r) => {
+                    Toast.info('Testing webhook...');
+                    const res = await API.post(`webhooks/${r.id}/test`);
+                    Modal.show('Webhook Test Result', `<pre class="text-xs bg-slate-50 p-4 rounded-lg overflow-auto max-h-96 json-viewer">${JSON.stringify(res.data, null, 2)}</pre>`);
+                }},
+                { label: 'Edit', icon: 'solar:pen-2-linear', onClick: (r) => openEditWebhook(r) },
+                { label: 'Delete', icon: 'solar:trash-bin-2-linear', danger: true, onClick: async (r) => {
+                    ConfirmDialog.show('Delete this webhook?', async () => { await API.del(`webhooks/${r.id}`); load(); }, { danger: true });
+                }},
+            ],
+            emptyText: 'No webhooks configured.',
+        });
+    }
+
+    function whModal(wh, onSave) {
+        Modal.show(wh.id ? 'Edit Webhook' : 'Create Webhook', FormBuilder.html([
+            { name: 'url', label: 'Webhook URL', required: true, value: wh.url, placeholder: 'https://example.com/webhook' },
+            { name: 'events', label: 'Events (comma-separated)', value: wh.events, placeholder: 'blog.published, blog.created' },
+            { name: 'secret', label: 'Secret (optional)', value: wh.secret, placeholder: 'Signing secret' },
+        ]), {
+            footer: `<button onclick="Modal.hide()" class="px-4 py-2 text-sm text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50">Cancel</button>
+                     <button id="save-wh-btn" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Save</button>`,
+        });
+        document.getElementById('save-wh-btn').addEventListener('click', () => onSave(FormBuilder.getValues(Modal.getBody())));
+    }
+
+    window.openCreateWebhook = function () {
+        whModal({}, async (vals) => {
+            const res = await API.post('webhooks', vals);
+            if (res.ok) { Toast.success('Webhook created!'); Modal.hide(); load(); }
+        });
+    };
+    window.openEditWebhook = function (wh) {
+        whModal(wh, async (vals) => {
+            const res = await API.put(`webhooks/${wh.id}`, vals);
+            if (res.ok) { Toast.success('Updated!'); Modal.hide(); load(); }
+        });
+    };
+
+    load();
+})();
+</script>
+{% endblock %}
+

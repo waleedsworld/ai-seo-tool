@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block nav_campaigns %}active{% endblock %}
+{% block page_title %}Campaigns{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Campaigns</h1>
+                <p class="text-slate-500 text-sm mt-1">Bulk content generation engine for scaling SEO.</p>
+            </div>
+            <button onclick="openCreateCampaign()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:rocket-2-linear" width="18"></iconify-icon>New Campaign
+            </button>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="camp-table"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/campaigns.js"></script>
+{% endblock %}
+

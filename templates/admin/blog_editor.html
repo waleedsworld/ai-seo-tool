@@ -1,0 +1,127 @@
+{% extends "admin/base.html" %}
+{% block title %}Blog Editor{% endblock %}
+{% block nav_blogs %}active{% endblock %}
+{% block page_title %}Blog Editor{% endblock %}
+
+{% block content %}
+<div class="flex flex-col h-full">
+    <!-- Editor Toolbar -->
+    <div class="bg-white border-b border-slate-200 px-6 py-2.5 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="/admin/blogs" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><iconify-icon icon="solar:arrow-left-linear" width="18"></iconify-icon></a>
+            <span id="autosave-status" class="text-xs text-slate-400">Loading...</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btn-preview" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 font-medium">Preview</button>
+            <button id="btn-optimize" class="px-3 py-1.5 text-xs bg-amber-50 text-amber-700 border border-amber-200 rounded-lg hover:bg-amber-100 font-medium">Optimize</button>
+            <button id="btn-rewrite" class="px-3 py-1.5 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100 font-medium">Rewrite</button>
+            <button id="btn-translate" class="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 font-medium">Translate</button>
+            <button id="btn-publish" class="px-3 py-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-sm">Publish</button>
+        </div>
+    </div>
+
+    <!-- 3-Panel Editor -->
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Left: Outline & Checklist -->
+        <div class="w-64 bg-white border-r border-slate-200 overflow-y-auto flex-shrink-0 hidden lg:flex lg:flex-col">
+            <!-- Word Count Badge -->
+            <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex-shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center">
+                            <iconify-icon icon="solar:document-text-linear" width="16" class="text-brand-600"></iconify-icon>
+                        </div>
+                        <div>
+                            <div id="word-count" class="text-base font-bold text-slate-800 leading-none">0</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">words</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5" id="reading-time-badge">
+                        <iconify-icon icon="solar:clock-circle-linear" width="12" class="text-slate-300"></iconify-icon>
+                        <span id="reading-time" class="text-[10px] text-slate-400">0 min read</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Outline -->
+            <div class="flex-1 overflow-y-auto px-5 py-4">
+                <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                    <iconify-icon icon="solar:list-bold" width="12"></iconify-icon> Outline
+                </h3>
+                <div id="outline-list" class="space-y-0.5"></div>
+            </div>
+
+            <!-- Checklist -->
+            <div class="border-t border-slate-100 px-5 py-4 flex-shrink-0">
+                <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                    <iconify-icon icon="solar:checklist-minimalistic-bold" width="12"></iconify-icon> Checklist
+                </h3>
+                <div id="checklist" class="space-y-2 text-xs text-slate-600"></div>
+            </div>
+        </div>
+
+        <!-- Center: Editor -->
+        <div class="flex-1 overflow-y-auto bg-slate-50 p-6">
+            <div class="max-w-2xl mx-auto space-y-4">
+                <input id="editor-title" type="text" placeholder="Blog Title" class="w-full text-2xl font-semibold text-slate-900 bg-transparent border-none outline-none placeholder:text-slate-300 font-serif">
+                <input id="editor-meta-title" type="text" placeholder="Meta Title" class="w-full text-sm text-slate-600 bg-transparent border-none outline-none placeholder:text-slate-300">
+                <textarea id="editor-meta-desc" placeholder="Meta Description" rows="2" class="w-full text-sm text-slate-500 bg-transparent border-none outline-none placeholder:text-slate-300 resize-none"></textarea>
+
+                <!-- Featured banner (SEO: featured_image + image_alt_text) -->
+                <div id="editor-banner-panel" class="bg-white rounded-xl border border-slate-200 shadow-subtle p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wide">Featured image / banner</h3>
+                        <span class="text-[10px] text-slate-400 shrink-0">SEO &amp; cards</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex-shrink-0 w-full sm:w-44 h-32 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden" id="editor-featured-preview-wrap">
+                            <img id="editor-featured-preview" alt="" class="max-h-full max-w-full object-cover hidden" />
+                            <span id="editor-featured-placeholder" class="text-[11px] text-slate-400 px-3 text-center">No image</span>
+                        </div>
+                        <div class="flex-1 space-y-2 min-w-0">
+                            <input type="file" id="editor-featured-file" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp" class="hidden" />
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="editor-featured-upload-btn" class="px-3 py-1.5 text-xs font-medium bg-brand-50 text-brand-800 border border-brand-200 rounded-lg hover:bg-brand-100">Upload</button>
+                                <button type="button" id="editor-featured-url-btn" class="px-3 py-1.5 text-xs font-medium border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-700">Image URL</button>
+                                <button type="button" id="editor-featured-clear" class="px-3 py-1.5 text-xs text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-50">Remove</button>
+                            </div>
+                            <div>
+                                <label for="editor-image-alt" class="block text-[11px] font-medium text-slate-600 mb-1">Alt text</label>
+                                <input type="text" id="editor-image-alt" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" placeholder="Describe the image (accessibility + SEO)" autocomplete="off" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-subtle p-6 min-h-[400px]">
+                    <div class="flex flex-wrap items-center gap-1.5 pb-3 mb-3 border-b border-slate-100">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mr-1">Insert</span>
+                        <button type="button" id="editor-insert-link" class="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50" title="Insert link">Link</button>
+                        <button type="button" id="editor-insert-image" class="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50" title="Insert image in article">Image</button>
+                        <button type="button" id="editor-insert-youtube" class="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50" title="Embed YouTube">YouTube</button>
+                    </div>
+                    <div id="editor-content" class="editor-content prose prose-slate max-w-none text-sm leading-relaxed" contenteditable="true"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: SEO Assistant -->
+        <div class="w-[340px] bg-white border-l border-slate-200 flex-shrink-0 hidden xl:flex xl:flex-col">
+            <div class="px-4 pt-4 pb-3 border-b border-slate-100 flex-shrink-0">
+                <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <iconify-icon icon="solar:magic-stick-3-bold" width="12" class="text-brand-500"></iconify-icon> SEO Assistant
+                </h3>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4">
+                <div id="seo-tabs"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>const BLOG_ID = "{{ blog_id }}";</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/editor.js"></script>
+{% endblock %}
+

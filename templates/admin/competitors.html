@@ -1,0 +1,109 @@
+{% extends "admin/base.html" %}
+{% block title %}Competitors{% endblock %}
+{% block nav_competitors %}active{% endblock %}
+{% block page_title %}Competitors{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Competitors</h1>
+                <p class="text-slate-500 text-sm mt-1">Track and analyze competitor content strategies.</p>
+            </div>
+            <button onclick="openCreateCompetitor()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:add-circle-linear" width="18"></iconify-icon>Add Competitor
+            </button>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="comp-table"></div>
+        </div>
+
+        <!-- Analysis Tools -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6 space-y-4">
+                <h3 class="text-sm font-semibold text-slate-900">Analyze Competitor</h3>
+                <input id="analyze-url" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" placeholder="Competitor URL">
+                <input id="analyze-kw" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" placeholder="Target keyword">
+                <button onclick="analyzeComp()" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Analyze</button>
+                <div id="analyze-result"></div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6 space-y-4">
+                <h3 class="text-sm font-semibold text-slate-900">Gap Analysis</h3>
+                <input id="gap-comp-url" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" placeholder="Competitor URL">
+                <input id="gap-brand-id" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" placeholder="Your Brand ID">
+                <button onclick="gapAnalysis()" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Find Gaps</button>
+                <div id="gap-result"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    async function load() {
+        LoadingSpinner.show('comp-table');
+        const res = await API.get('competitors');
+        const comps = API.items(res);
+        DataTable.render('comp-table', {
+            columns: [
+                { key: 'domain', label: 'Domain', render: (v) => `<span class="font-medium text-slate-800">${v || ''}</span>` },
+                { key: 'brand_id', label: 'Brand' },
+                { key: 'status', label: 'Status', render: (v) => StatusBadge(v || 'active') },
+            ],
+            data: comps,
+            actions: [
+                { label: 'Scrape', icon: 'solar:download-linear', onClick: async (r) => {
+                    Toast.info('Scraping...');
+                    const res = await API.post('competitors/scrape', { url: r.domain });
+                    Modal.show('Scraped Content', `<pre class="text-xs bg-slate-50 p-4 rounded-lg overflow-auto max-h-96">${res.data?.markdown || res.data?.content || JSON.stringify(res.data, null, 2)}</pre>`, { width: 'max-w-2xl' });
+                }},
+                { label: 'Delete', icon: 'solar:trash-bin-2-linear', danger: true, onClick: async (r) => { await API.del(`competitors/${r.id}`); load(); } },
+            ],
+            emptyText: 'No competitors tracked.',
+        });
+    }
+
+    window.openCreateCompetitor = function () {
+        Modal.show('Add Competitor', FormBuilder.html([
+            { name: 'domain', label: 'Domain', required: true, placeholder: 'https://competitor.com' },
+            { name: 'brand_id', label: 'Brand ID', placeholder: 'Your brand ID' },
+        ]), {
+            footer: `<button onclick="Modal.hide()" class="px-4 py-2 text-sm text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50">Cancel</button>
+                     <button id="save-comp-btn" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Add</button>`,
+        });
+        document.getElementById('save-comp-btn').addEventListener('click', async () => {
+            const vals = FormBuilder.getValues(Modal.getBody());
+            if (!vals.domain) { Toast.error('Domain required'); return; }
+            const res = await API.post('competitors', vals);
+            if (res.ok) { Toast.success('Competitor added!'); Modal.hide(); load(); }
+        });
+    };
+
+    window.analyzeComp = async function () {
+        const url = document.getElementById('analyze-url').value;
+        const keyword = document.getElementById('analyze-kw').value;
+        if (!url) { Toast.error('URL required'); return; }
+        LoadingSpinner.show('analyze-result', 'Analyzing...');
+        const res = await API.post('competitors/analyze', { url, keyword });
+        document.getElementById('analyze-result').innerHTML = `<pre class="text-xs bg-slate-50 p-3 rounded-lg overflow-auto max-h-60 json-viewer">${JSON.stringify(res.data, null, 2)}</pre>`;
+    };
+
+    window.gapAnalysis = async function () {
+        const url = document.getElementById('gap-comp-url').value;
+        const brand_id = document.getElementById('gap-brand-id').value;
+        if (!url) { Toast.error('URL required'); return; }
+        LoadingSpinner.show('gap-result', 'Analyzing gaps...');
+        const res = await API.post('competitors/gap-analysis', { competitor_url: url, brand_id });
+        document.getElementById('gap-result').innerHTML = `<pre class="text-xs bg-slate-50 p-3 rounded-lg overflow-auto max-h-60 json-viewer">${JSON.stringify(res.data, null, 2)}</pre>`;
+    };
+
+    load();
+})();
+</script>
+{% endblock %}
+

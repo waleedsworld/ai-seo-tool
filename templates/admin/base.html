@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased bg-slate-50 text-slate-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} - AI SEO Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    colors: { brand: { 50:'#eef2ff', 100:'#e0e7ff', 200:'#c7d2fe', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca', 900:'#312e81' } },
+                    boxShadow: { 'subtle':'0 1px 2px 0 rgba(0,0,0,0.05)', 'float':'0 10px 15px -3px rgba(0,0,0,0.05),0 4px 6px -2px rgba(0,0,0,0.025)' }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/static/css/admin.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="flex h-screen overflow-hidden selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar w-64 bg-white border-r border-slate-200 flex flex-col justify-between flex-shrink-0 z-20">
+        <!-- Brand -->
+        <div class="p-4 border-b border-slate-100">
+            <a href="/admin/" class="flex items-center gap-2 text-slate-900 no-underline">
+                <div class="w-7 h-7 rounded bg-brand-600 flex items-center justify-center text-white">
+                    <iconify-icon icon="solar:atom-linear" width="16"></iconify-icon>
+                </div>
+                <span class="font-semibold tracking-tight text-sm">AI SEO Tool</span>
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+            <div class="px-2 pb-2 pt-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Workspace</div>
+            <a href="/admin/" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_dashboard %}{% endblock %}">
+                <iconify-icon icon="solar:widget-2-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Overview
+            </a>
+            <a href="/admin/brands" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_brands %}{% endblock %}">
+                <iconify-icon icon="solar:buildings-2-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Brands
+            </a>
+            <a href="/admin/blogs" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_blogs %}{% endblock %}">
+                <iconify-icon icon="solar:document-add-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Blogs
+            </a>
+            <a href="/admin/keywords" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_keywords %}{% endblock %}">
+                <iconify-icon icon="solar:magnifer-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Keywords
+            </a>
+
+            <div class="px-2 pb-2 pt-4 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Content</div>
+            <a href="/admin/categories" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_categories %}{% endblock %}">
+                <iconify-icon icon="solar:folder-2-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Categories
+            </a>
+            <a href="/admin/locations" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_locations %}{% endblock %}">
+                <iconify-icon icon="solar:map-point-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Locations
+            </a>
+            <a href="/admin/templates" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_templates %}{% endblock %}">
+                <iconify-icon icon="solar:file-text-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Templates
+            </a>
+            <a href="/admin/campaigns" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_campaigns %}{% endblock %}">
+                <iconify-icon icon="solar:rocket-2-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Campaigns
+            </a>
+
+            <div class="px-2 pb-2 pt-4 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">SEO &amp; Analytics</div>
+            <a href="/admin/seo" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_seo %}{% endblock %}">
+                <iconify-icon icon="solar:test-tube-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>SEO Tools
+            </a>
+            <a href="/admin/analytics" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_analytics %}{% endblock %}">
+                <iconify-icon icon="solar:chart-square-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Analytics
+            </a>
+            <a href="/admin/internal-links" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_internal_links %}{% endblock %}">
+                <iconify-icon icon="solar:link-round-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Internal Links
+            </a>
+            <a href="/admin/link-repair" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_link_repair %}{% endblock %}">
+                <iconify-icon icon="solar:wrench-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Link repair
+            </a>
+            <a href="/admin/schema" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_schema %}{% endblock %}">
+                <iconify-icon icon="solar:code-square-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Schema
+            </a>
+            <a href="/admin/ab-tests" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_ab_tests %}{% endblock %}">
+                <iconify-icon icon="solar:tuning-2-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>A/B Tests
+            </a>
+            <a href="/admin/competitors" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_competitors %}{% endblock %}">
+                <iconify-icon icon="solar:users-group-two-rounded-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Competitors
+            </a>
+
+            <div class="px-2 pb-2 pt-4 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Infrastructure</div>
+            <a href="/admin/sitemap" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_sitemap %}{% endblock %}">
+                <iconify-icon icon="solar:sitemap-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Sitemap
+            </a>
+            <a href="/admin/redirects" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_redirects %}{% endblock %}">
+                <iconify-icon icon="solar:transfer-horizontal-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Redirects
+            </a>
+            <a href="/admin/schedules" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_schedules %}{% endblock %}">
+                <iconify-icon icon="solar:calendar-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Schedules
+            </a>
+            <a href="/admin/webhooks" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_webhooks %}{% endblock %}">
+                <iconify-icon icon="solar:bolt-circle-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Webhooks
+            </a>
+            <a href="/admin/export-import" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_export %}{% endblock %}">
+                <iconify-icon icon="solar:import-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Export/Import
+            </a>
+            <a href="/admin/settings" class="nav-item flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all {% block nav_settings %}{% endblock %}">
+                <iconify-icon icon="solar:settings-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col h-full bg-slate-50 relative overflow-hidden">
+        <!-- Topbar -->
+        <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-10 flex-shrink-0">
+            <div class="flex items-center gap-2 text-sm text-slate-500">
+                <a href="/admin/" class="hover:text-slate-800">Admin</a>
+                <iconify-icon icon="solar:alt-arrow-right-linear" width="12" class="opacity-50"></iconify-icon>
+                <span class="text-slate-800 font-medium">{% block page_title %}Overview{% endblock %}</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="Modal.show('Quick Actions', document.getElementById('quick-actions-tpl').innerHTML)" class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-400 hover:border-slate-300 transition-colors">
+                    <iconify-icon icon="solar:magnifer-linear" width="14"></iconify-icon>
+                    Quick actions...
+                    <span class="ml-2 px-1 py-0.5 bg-white border border-slate-200 rounded text-[10px]">⌘K</span>
+                </button>
+                <a href="/admin/settings" class="relative p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                    <iconify-icon icon="solar:settings-linear" width="20"></iconify-icon>
+                </a>
+            </div>
+        </header>
+
+        <!-- Page content -->
+        <div class="flex-1 overflow-y-auto">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="global-toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50">
+        <span class="toast-icon"></span>
+        <span class="text-sm font-medium toast-msg">Action Successful</span>
+    </div>
+
+    <!-- Quick Actions Template (hidden) -->
+    <template id="quick-actions-tpl">
+        <div class="space-y-2">
+            <a href="/admin/blogs" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 text-slate-700 transition-colors">
+                <iconify-icon icon="solar:document-add-linear" width="20" class="text-brand-600"></iconify-icon>
+                <div><div class="text-sm font-medium">Generate Blog</div><div class="text-xs text-slate-400">Create AI-powered content</div></div>
+            </a>
+            <a href="/admin/brands" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 text-slate-700 transition-colors">
+                <iconify-icon icon="solar:buildings-2-linear" width="20" class="text-brand-600"></iconify-icon>
+                <div><div class="text-sm font-medium">Create Brand</div><div class="text-xs text-slate-400">Add a new business</div></div>
+            </a>
+            <a href="/admin/seo" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 text-slate-700 transition-colors">
+                <iconify-icon icon="solar:test-tube-linear" width="20" class="text-brand-600"></iconify-icon>
+                <div><div class="text-sm font-medium">Run SEO Audit</div><div class="text-xs text-slate-400">Audit all published blogs</div></div>
+            </a>
+            <a href="/admin/sitemap" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 text-slate-700 transition-colors">
+                <iconify-icon icon="solar:sitemap-linear" width="20" class="text-brand-600"></iconify-icon>
+                <div><div class="text-sm font-medium">Rebuild Sitemap</div><div class="text-xs text-slate-400">Re-index all published content</div></div>
+            </a>
+        </div>
+    </template>
+
+    <!-- Mobile sidebar toggle (lg:hidden) -->
+    <button id="sidebar-toggle" class="fixed bottom-4 left-4 z-50 lg:hidden w-10 h-10 bg-brand-600 text-white rounded-full shadow-lg flex items-center justify-center">
+        <iconify-icon icon="solar:hamburger-menu-linear" width="20"></iconify-icon>
+    </button>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/admin/api.js"></script>
+    <script src="/static/js/admin/components.js"></script>
+    <script>
+    // Sidebar toggle (mobile)
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+        document.querySelector('.admin-sidebar').classList.toggle('open');
+    });
+    function closeSidebar() { document.querySelector('.admin-sidebar')?.classList.remove('open'); }
+
+    // ⌘K quick actions shortcut
+    document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            e.preventDefault();
+            const tpl = document.getElementById('quick-actions-tpl');
+            if (tpl) Modal.show('Quick Actions', tpl.innerHTML);
+        }
+    });
+
+    // Active nav highlighting (fallback for pages that don't set the block)
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('.nav-item').forEach(item => {
+        const href = item.getAttribute('href');
+        if (href === currentPath || (href !== '/admin/' && currentPath.startsWith(href))) {
+            item.classList.add('active');
+        }
+    });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

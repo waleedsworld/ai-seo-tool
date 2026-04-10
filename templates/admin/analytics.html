@@ -1,0 +1,106 @@
+{% extends "admin/base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Analytics</h1>
+                <p class="text-slate-500 text-sm mt-1">Traffic, engagement, and interaction signals across your content — not just raw event counts.</p>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div id="analytics-kpi" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+        <!-- Site-wide engagement (scroll + swipe) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900">Scroll engagement (site-wide)</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-4">How often readers hit depth milestones on scroll events (all posts).</p>
+                <div id="site-scroll-funnel"></div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900">Swipe directions (site-wide)</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-4">Mobile swipe gestures recorded across the property.</p>
+                <div id="site-swipe-chart"></div>
+            </div>
+        </div>
+
+        <!-- Post drill-down -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+            <h3 class="text-sm font-semibold text-slate-900">Post interactions</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-3">Preview scroll funnel, swipes, and recent clicks for one post. Open the full page for the complete heatmap table.</p>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <select id="analytics-blog-pick" class="w-full sm:max-w-md px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    <option value="">Select a post…</option>
+                </select>
+                <a id="analytics-blog-open" href="#" class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-brand-700 bg-brand-50 border border-brand-200 rounded-lg hover:bg-brand-100">Full interaction report</a>
+            </div>
+            <div id="analytics-blog-preview" class="hidden mt-5 pt-5 border-t border-slate-100">
+                <div id="analytics-preview-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                    <div>
+                        <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Scroll depth (this post)</h4>
+                        <div id="analytics-preview-scroll"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Swipes (this post)</h4>
+                        <div id="analytics-preview-swipe"></div>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Recent clicks (sample)</h4>
+                    <p class="text-[11px] text-slate-500 mb-2">Scatter uses viewport coordinates (clientX/Y) at click time; the table lists what was under the cursor.</p>
+                    <div id="analytics-preview-heatmap-viz" class="mb-3 min-h-[140px]"></div>
+                    <div id="analytics-preview-heatmap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Top Blogs -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900">Top Blogs</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-3">By pageviews. Click a row to open the full heatmap and scroll report.</p>
+                <div id="top-blogs-list"></div>
+            </div>
+
+            <!-- Event Types -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900">Events by Type</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-2">Filter highlights interaction kinds (clicks, scrolls, swipes).</p>
+                <div id="event-type-filters" class="flex flex-wrap gap-1.5 mb-3"></div>
+                <div id="event-types"></div>
+            </div>
+
+            <!-- Top Locations -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900 mb-4">Top Locations</h3>
+                <div id="top-locations-list"></div>
+            </div>
+
+            <!-- Top Referrers -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900 mb-4">Top Referrers</h3>
+                <div id="top-referrers-list"></div>
+            </div>
+        </div>
+
+        <!-- Real-time -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+            <h3 class="text-sm font-semibold text-slate-900 mb-4">Real-time Activity</h3>
+            <div id="realtime-events"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/analytics.js"></script>
+{% endblock %}
+

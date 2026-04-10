@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block title %}Blogs{% endblock %}
+{% block nav_blogs %}active{% endblock %}
+{% block page_title %}Blogs{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Blog Content</h1>
+                <p class="text-slate-500 text-sm mt-1">Create, manage, and optimize your SEO content.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openBulkGenerate()" class="px-4 py-2 text-sm font-medium border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                    <iconify-icon icon="solar:layers-linear" width="16"></iconify-icon>Bulk Generate
+                </button>
+                <button onclick="openGenerateBlog()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg shadow-sm flex items-center gap-2 transition-colors">
+                    <iconify-icon icon="solar:magic-stick-3-linear" width="18"></iconify-icon>Generate Blog
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-3">
+            <input id="blog-search" type="text" placeholder="Search blogs..." class="flex-1 min-w-[200px] pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+            <select id="filter-status" class="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                <option value="">All Status</option>
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+            </select>
+            <select id="filter-brand" class="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                <option value="">All Brands</option>
+            </select>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="blogs-table"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/blogs.js"></script>
+{% endblock %}
+

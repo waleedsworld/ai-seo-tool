@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Campaign Detail{% endblock %}
+{% block nav_campaigns %}active{% endblock %}
+{% block page_title %}Campaign Detail{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex items-center gap-3 mb-2">
+            <a href="/admin/campaigns" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><iconify-icon icon="solar:arrow-left-linear" width="18"></iconify-icon></a>
+            <div>
+                <h1 id="camp-name" class="text-2xl font-semibold tracking-tight text-slate-900">Loading...</h1>
+                <p id="camp-sub" class="text-slate-500 text-sm"></p>
+            </div>
+        </div>
+        <div id="camp-kpi" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
+        <div id="camp-error-banner" class="hidden rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 max-w-4xl">
+            <p class="font-medium text-rose-800">Last error</p>
+            <p id="camp-error-text" class="mt-1 text-rose-900/90 whitespace-pre-wrap break-words"></p>
+            <p id="camp-error-at" class="mt-1 text-xs text-rose-700/80"></p>
+        </div>
+        <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 max-w-3xl">
+            Each scheduled blog runs the same <strong>full AI generation</strong> as creating a post manually, so a batch can take <strong>many minutes</strong>.
+            Watch the server terminal for <code class="text-slate-700">[campaign …] Generating blog</code> lines.
+            If status stays <strong>Running</strong> but nothing new appears (e.g. Flask reloaded and killed the background worker), wait a couple of minutes and click <strong>Execute</strong> again — stuck runs reset automatically, and <strong>already-created posts are skipped</strong> so keywords are not duplicated.
+            Drafts can be published in bulk with <strong>Publish selected</strong> below.
+        </p>
+        <div class="flex flex-wrap gap-3">
+            <button id="exec-camp-btn" class="px-4 py-2 text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm flex items-center gap-2"><iconify-icon icon="solar:play-linear" width="16"></iconify-icon>Execute</button>
+            <button id="publish-selected-btn" type="button" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm flex items-center gap-2"><iconify-icon icon="solar:upload-linear" width="16"></iconify-icon>Publish selected</button>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="camp-blogs"></div>
+        </div>
+    </div>
+</div>
+<script>const CAMPAIGN_ID = "{{ campaign_id }}";</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/campaigns.js"></script>
+{% endblock %}
+

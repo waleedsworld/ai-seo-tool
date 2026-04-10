@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block nav_settings %}active{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Settings</h1>
+            <p class="text-slate-500 text-sm mt-1">System configuration, provider status, and diagnostics.</p>
+        </div>
+
+        <!-- Provider Status -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-slate-900">Provider Status</h3>
+                <button onclick="testProviders()" class="px-3 py-1.5 text-xs bg-brand-50 text-brand-700 border border-brand-200 rounded-lg hover:bg-brand-100 font-medium flex items-center gap-1"><iconify-icon icon="solar:test-tube-linear" width="14"></iconify-icon>Test All</button>
+            </div>
+            <div id="provider-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Health -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+            <h3 class="text-sm font-semibold text-slate-900 mb-4">System Health</h3>
+            <div id="health-info"></div>
+        </div>
+
+        <!-- DB Stats -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-slate-900">Database</h3>
+                <button onclick="backupDB()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg hover:bg-slate-50 font-medium flex items-center gap-1"><iconify-icon icon="solar:archive-linear" width="14"></iconify-icon>Backup</button>
+            </div>
+            <div id="db-info"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async function () {
+    // Health
+    const healthRes = await API.get('/health', null, { silent: true });
+    const h = healthRes.data || {};
+    document.getElementById('health-info').innerHTML = `<pre class="text-xs bg-slate-50 p-4 rounded-lg overflow-auto json-viewer">${JSON.stringify(h, null, 2)}</pre>`;
+
+    // Providers
+    const providers = h.providers || {};
+    document.getElementById('provider-cards').innerHTML = ['kiro', 'openai', 'firecrawl'].map(p => {
+        const configured = providers[p] || false;
+        const color = configured ? 'emerald' : 'rose';
+        return `<div class="border border-${color}-200 bg-${color}-50 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-${color}-500"></span>
+                <span class="text-sm font-semibold text-${color}-800">${p.charAt(0).toUpperCase() + p.slice(1)}</span>
+            </div>
+            <div class="text-xs text-${color}-700">${configured ? 'Configured' : 'Not configured'}</div>
+        </div>`;
+    }).join('');
+
+    // DB Stats
+    const dbRes = await API.get('db/stats', null, { silent: true });
+    document.getElementById('db-info').innerHTML = `<pre class="text-xs bg-slate-50 p-4 rounded-lg overflow-auto json-viewer">${JSON.stringify(dbRes.data || {}, null, 2)}</pre>`;
+
+    window.testProviders = async function () {
+        Toast.info('Testing providers...');
+        const res = await API.post('providers/test');
+        Modal.show('Provider Test Results', `<pre class="text-xs bg-slate-50 p-4 rounded-lg overflow-auto max-h-96 json-viewer">${JSON.stringify(res.data, null, 2)}</pre>`, { width: 'max-w-xl' });
+    };
+
+    window.backupDB = async function () {
+        Toast.info('Creating backup...');
+        const res = await API.post('db/backup');
+        if (res.ok) Toast.success('Backup created!');
+    };
+})();
+</script>
+{% endblock %}
+

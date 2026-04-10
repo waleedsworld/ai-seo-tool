@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block title %}Link repair{% endblock %}
+{% block nav_link_repair %}active{% endblock %}
+{% block page_title %}Link repair{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Link repair</h1>
+            <p class="text-slate-500 text-sm mt-1 max-w-3xl">
+                Finds <strong>published</strong> posts whose HTML contains same-site paths that are not served by the public blog app
+                (e.g. <code class="text-slate-600">/pricing</code>). Open each post in the editor to fix anchors — use the
+                <strong>Links</strong> tab and <strong>Check public routes in HTML</strong>, or edit the body directly.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-3 items-center">
+            <button type="button" id="lr-scan-btn" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:refresh-linear" width="16"></iconify-icon>Scan published posts
+            </button>
+            <span id="lr-scan-meta" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="lr-results" class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden min-h-[120px]"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/link_repair.js"></script>
+{% endblock %}

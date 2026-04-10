@@ -1,0 +1,94 @@
+{% extends "admin/base.html" %}
+{% block title %}Schema Center{% endblock %}
+{% block nav_schema %}active{% endblock %}
+{% block page_title %}Schema Center{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Schema Center</h1>
+            <p class="text-slate-500 text-sm mt-1">Generate JSON-LD structured data for your content.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Blog Schema -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6 space-y-4">
+                <h3 class="text-sm font-semibold text-slate-900">Blog Schema</h3>
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-slate-700">Blog</label>
+                    <input type="search" id="schema-blog-search" autocomplete="off" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20" placeholder="Search title or keyword…">
+                    <select id="schema-blog-select" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                        <option value="">Loading blogs…</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="genSchema('article')" class="px-3 py-1.5 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-100 font-medium">Article</button>
+                    <button onclick="genSchema('faq')" class="px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 font-medium">FAQ</button>
+                    <button onclick="genSchema('breadcrumb')" class="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 font-medium">Breadcrumb</button>
+                    <button onclick="genSchema('how-to')" class="px-3 py-1.5 text-xs bg-amber-50 text-amber-700 border border-amber-200 rounded-lg hover:bg-amber-100 font-medium">HowTo</button>
+                </div>
+            </div>
+
+            <!-- Brand Schema -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6 space-y-4">
+                <h3 class="text-sm font-semibold text-slate-900">Brand Schema</h3>
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-slate-700">Brand</label>
+                    <select id="schema-brand-select" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                        <option value="">Loading brands…</option>
+                    </select>
+                </div>
+                <button onclick="genBrandSchema()" class="px-3 py-1.5 text-xs bg-purple-50 text-purple-700 border border-purple-200 rounded-lg hover:bg-purple-100 font-medium">LocalBusiness</button>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-slate-900">Generated Schema</h3>
+                <button onclick="copySchema()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg hover:bg-slate-50 font-medium flex items-center gap-1"><iconify-icon icon="solar:copy-linear" width="14"></iconify-icon>Copy</button>
+            </div>
+            <pre id="schema-output" class="text-xs bg-slate-50 p-4 rounded-lg overflow-auto max-h-96 json-viewer">Generate a schema to see output here.</pre>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async function initSchemaPickers() {
+    const bs = document.getElementById('schema-blog-select');
+    const bsearch = document.getElementById('schema-blog-search');
+    const brs = document.getElementById('schema-brand-select');
+    if (bs && bsearch) {
+        const items = await EntityPicker.fetchBlogs('');
+        bs.innerHTML = EntityPicker.blogOptionsHtml(items, '');
+        EntityPicker.bindBlogSearch(bsearch, bs);
+    }
+    if (brs) {
+        const brands = await EntityPicker.fetchBrands();
+        brs.innerHTML = EntityPicker.brandOptionsHtml(brands, '');
+    }
+})();
+
+async function genSchema(type) {
+    const blogId = document.getElementById('schema-blog-select')?.value;
+    if (!blogId) { Toast.error('Select a blog'); return; }
+    LoadingSpinner.show('schema-output', 'Generating...');
+    const res = await API.post(`schema/${type}/${blogId}`);
+    document.getElementById('schema-output').textContent = JSON.stringify(res.data, null, 2);
+}
+async function genBrandSchema() {
+    const brandId = document.getElementById('schema-brand-select')?.value;
+    if (!brandId) { Toast.error('Select a brand'); return; }
+    LoadingSpinner.show('schema-output', 'Generating...');
+    const res = await API.post(`schema/local-business/${brandId}`);
+    document.getElementById('schema-output').textContent = JSON.stringify(res.data, null, 2);
+}
+function copySchema() {
+    const text = document.getElementById('schema-output').textContent;
+    navigator.clipboard.writeText(text).then(() => Toast.success('Copied!'));
+}
+</script>
+{% endblock %}

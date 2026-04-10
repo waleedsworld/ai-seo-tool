@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% block title %}Blog Analytics{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+{% block page_title %}Blog Analytics{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex items-center gap-3">
+            <a href="/admin/analytics" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><iconify-icon icon="solar:arrow-left-linear" width="18"></iconify-icon></a>
+            <div>
+                <h1 id="blog-title" class="text-2xl font-semibold tracking-tight text-slate-900">Blog Analytics</h1>
+                <p class="text-slate-500 text-sm">Per-blog performance drilldown</p>
+            </div>
+        </div>
+
+        <div id="blog-analytics-kpi" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900 mb-1">Events on this post</h3>
+                <p class="text-xs text-slate-500 mb-3">All tracked types for this URL.</p>
+                <div id="blog-events-by-type"></div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900 mb-1">Swipe directions</h3>
+                <p class="text-xs text-slate-500 mb-3">Gesture mix from mobile readers.</p>
+                <div id="blog-swipe-chart"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Scroll Depth -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900 mb-4">Scroll Depth</h3>
+                <div id="scroll-depth"></div>
+            </div>
+
+            <!-- Click positions: scatter + detail table -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-6">
+                <h3 class="text-sm font-semibold text-slate-900 mb-1">Click positions</h3>
+                <p class="text-xs text-slate-500 mb-3">Each dot is a recorded click in viewport space (clientX/Y). Below: selector, tag, visible text, and link when the target was an anchor.</p>
+                <div id="click-heatmap-viz" class="mb-4 min-h-[200px]"></div>
+                <h4 class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-2">Click log</h4>
+                <div id="click-heatmap-table" class="overflow-x-auto max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>const ANALYTICS_BLOG_ID = "{{ blog_id }}";</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/analytics.js"></script>
+{% endblock %}
+

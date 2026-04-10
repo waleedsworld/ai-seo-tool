@@ -1,0 +1,131 @@
+{% extends "admin/base.html" %}
+{% block title %}Internal Links{% endblock %}
+{% block nav_internal_links %}active{% endblock %}
+{% block page_title %}Internal Links{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Internal Links</h1>
+            <p class="text-slate-500 text-sm mt-1">Manage internal link structure for better SEO.</p>
+        </div>
+
+        <div id="il-tabs"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    TabPanel.init('il-tabs', [
+        { id: 'mappings', label: 'Link Mappings', content: '<div id="il-table"></div>', onActivate: loadMappings },
+        { id: 'orphans', label: 'Orphan Check', content: `<button id="check-orphans" class="px-4 py-2 text-sm font-medium bg-amber-50 text-amber-700 border border-amber-200 rounded-lg hover:bg-amber-100 mb-4">Find Orphan Pages</button><div id="orphan-result"></div>`, onActivate: bindOrphans },
+        { id: 'suggest', label: 'Suggest', content: suggestPanel(), onActivate: bindSuggest },
+        { id: 'autolink', label: 'Auto-Link', content: autoLinkPanel(), onActivate: bindAutoLink },
+    ]);
+
+    async function loadMappings() {
+        LoadingSpinner.show('il-table');
+        const res = await API.get('internal-links');
+        const links = API.items(res);
+        DataTable.render('il-table', {
+            columns: [
+                { key: 'source', label: 'Source', render: (v) => `<span class="text-xs text-slate-600">${v || ''}</span>` },
+                { key: 'anchor', label: 'Anchor Text', render: (v) => `<span class="font-medium text-blue-600">${v || ''}</span>` },
+                { key: 'target', label: 'Target', render: (v) => `<span class="text-xs text-slate-600">${v || ''}</span>` },
+            ],
+            data: links,
+            emptyText: 'No internal links found.',
+        });
+    }
+
+    function bindOrphans() {
+        const btn = document.getElementById('check-orphans');
+        if (!btn || btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', async () => {
+            LoadingSpinner.show('orphan-result', 'Checking...');
+            const res = await API.post('internal-links/orphan-check');
+            const orphans = res.data?.orphan_blogs || res.data?.orphans || res.data || [];
+            document.getElementById('orphan-result').innerHTML = Array.isArray(orphans) && orphans.length
+                ? orphans.map(o => `<div class="text-xs p-2 border-b border-slate-100 text-rose-600">${typeof o === 'string' ? o : o.title || o.slug || JSON.stringify(o)}</div>`).join('')
+                : '<p class="text-xs text-emerald-600">No orphan pages found!</p>';
+        });
+    }
+
+    function suggestPanel() {
+        return `<div class="space-y-4" id="il-suggest-wrap">
+            <div id="il-suggest-blog-mount"></div>
+            <button type="button" id="suggest-il-btn" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Suggest Links</button>
+            <div id="suggest-result" class="mt-4"></div>
+        </div>`;
+    }
+
+    let _suggestPickerPromise = null;
+    async function ensureSuggestBlogPicker() {
+        const m = document.getElementById('il-suggest-blog-mount');
+        if (!m || m.dataset.ready) return;
+        if (_suggestPickerPromise) return _suggestPickerPromise;
+        _suggestPickerPromise = EntityPicker.mountBlogPicker(m, { selectName: 'blog_id', required: true }).then(() => {
+            m.dataset.ready = '1';
+            _suggestPickerPromise = null;
+        });
+        return _suggestPickerPromise;
+    }
+
+    function bindSuggest() {
+        const wrap = document.getElementById('il-suggest-wrap');
+        if (!wrap) return;
+        void ensureSuggestBlogPicker();
+        if (wrap.dataset.clickBound) return;
+        wrap.dataset.clickBound = '1';
+        document.getElementById('suggest-il-btn')?.addEventListener('click', async () => {
+            await ensureSuggestBlogPicker();
+            const vals = FormBuilder.getValues(document.querySelector('[data-tab-panel="suggest"]'));
+            if (!vals.blog_id) { Toast.error('Select a blog'); return; }
+            LoadingSpinner.show('suggest-result', 'Finding...');
+            const res = await API.post('internal-links/suggest', vals);
+            document.getElementById('suggest-result').innerHTML = `<pre class="text-xs bg-slate-50 p-3 rounded-lg overflow-auto max-h-80 json-viewer">${JSON.stringify(res.data, null, 2)}</pre>`;
+        });
+    }
+
+    function autoLinkPanel() {
+        return `<div class="space-y-4" id="il-autolink-wrap">
+            <div id="il-autolink-blog-mount"></div>
+            <button type="button" id="autolink-btn" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Auto-Insert Links</button>
+            <div id="autolink-result" class="mt-4"></div>
+        </div>`;
+    }
+
+    let _autolinkPickerPromise = null;
+    async function ensureAutolinkBlogPicker() {
+        const m = document.getElementById('il-autolink-blog-mount');
+        if (!m || m.dataset.ready) return;
+        if (_autolinkPickerPromise) return _autolinkPickerPromise;
+        _autolinkPickerPromise = EntityPicker.mountBlogPicker(m, { selectName: 'blog_id', required: true }).then(() => {
+            m.dataset.ready = '1';
+            _autolinkPickerPromise = null;
+        });
+        return _autolinkPickerPromise;
+    }
+
+    function bindAutoLink() {
+        const wrap = document.getElementById('il-autolink-wrap');
+        if (!wrap) return;
+        void ensureAutolinkBlogPicker();
+        if (wrap.dataset.clickBound) return;
+        wrap.dataset.clickBound = '1';
+        document.getElementById('autolink-btn')?.addEventListener('click', async () => {
+            await ensureAutolinkBlogPicker();
+            const vals = FormBuilder.getValues(document.querySelector('[data-tab-panel="autolink"]'));
+            if (!vals.blog_id) { Toast.error('Select a blog'); return; }
+            const res = await API.post('internal-links/auto-link', vals);
+            if (res.ok) Toast.success('Links inserted!');
+            document.getElementById('autolink-result').innerHTML = `<pre class="text-xs bg-slate-50 p-3 rounded-lg overflow-auto max-h-80 json-viewer">${JSON.stringify(res.data, null, 2)}</pre>`;
+        });
+    }
+})();
+</script>
+{% endblock %}

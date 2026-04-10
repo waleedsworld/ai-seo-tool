@@ -1,0 +1,388 @@
+{% extends "admin/base.html" %}
+{% block title %}Templates{% endblock %}
+{% block nav_templates %}active{% endblock %}
+{% block page_title %}Templates{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Templates</h1>
+                <p class="text-slate-500 text-sm mt-1">Reusable outlines for AI blog generation — start from presets or a visual section list; JSON is optional.</p>
+            </div>
+            <button onclick="openCreateTemplate()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:add-circle-linear" width="18"></iconify-icon>New Template
+            </button>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="tpl-table"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    function escAttr(s) {
+        return String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;');
+    }
+
+    function tplRowHasMeta(row) {
+        if (!row || typeof row !== 'object') return false;
+        return ['intent', 'keywords', 'cta', 'target_words', 'reader_question', 'content_slant', 'must_include']
+            .some((k) => String(row[k] || '').trim());
+    }
+
+    function tplRowHtml(row) {
+        const r = row && typeof row === 'object' ? row : {};
+        const lv = (r.level || 'h2').toLowerCase();
+        const title = r.title || '';
+        const intent = r.intent || '';
+        const keywords = r.keywords || '';
+        const cta = r.cta || '';
+        const targetWords = r.target_words != null ? String(r.target_words) : '';
+        const readerQ = r.reader_question || '';
+        const slant = r.content_slant || '';
+        const mustInclude = r.must_include || '';
+        const metaOpen = tplRowHasMeta(r) ? '' : 'hidden';
+        const slBase = ['', 'explain', 'persuade', 'compare', 'story', 'data'];
+        const slOpts = (slant && !slBase.includes(slant))
+            ? ['', slant, ...slBase.filter(Boolean)]
+            : slBase;
+        const slantSel = slOpts.map((v) => {
+            const sel = (slant === v) ? ' selected' : '';
+            const lab = v === '' ? 'Slant (optional)' : v;
+            return `<option value="${escAttr(v)}"${sel}>${escAttr(lab)}</option>`;
+        }).join('');
+        return `<div class="tpl-row rounded-lg border border-slate-100 bg-slate-50/80 overflow-hidden">
+            <div class="flex flex-wrap items-center gap-2 p-2">
+                <select class="tpl-level text-xs border border-slate-200 rounded px-2 py-1.5 bg-white shrink-0">
+                    <option value="h2" ${lv === 'h2' ? 'selected' : ''}>H2</option>
+                    <option value="h3" ${lv === 'h3' ? 'selected' : ''}>H3</option>
+                    <option value="h4" ${lv === 'h4' ? 'selected' : ''}>H4</option>
+                </select>
+                <input type="text" class="tpl-title flex-1 min-w-[100px] text-sm border border-slate-200 rounded-lg px-2 py-1.5" placeholder="Section heading hint" value="${escAttr(title)}">
+                <button type="button" class="tpl-toggle-meta text-xs font-medium text-brand-700 hover:text-brand-900 px-2 py-1 rounded border border-brand-100 bg-white">${metaOpen ? 'Details' : 'Hide'}</button>
+                <button type="button" class="tpl-remove-row text-xs text-rose-600 hover:underline px-1">Remove</button>
+            </div>
+            <div class="tpl-row-meta border-t border-slate-100 bg-white px-2 pb-2 pt-1 space-y-2 text-[11px] ${metaOpen}">
+                <p class="text-[10px] text-slate-500">Optional guidance for this section — saved in JSON and passed to the blog writer.</p>
+                <label class="block"><span class="font-medium text-slate-600">Intent</span>
+                    <textarea class="tpl-intent mt-0.5 w-full px-2 py-1.5 text-xs border border-slate-200 rounded-lg" rows="2" placeholder="What this section should accomplish">${escAttr(intent)}</textarea>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="block"><span class="font-medium text-slate-600">Reader question</span>
+                        <input type="text" class="tpl-reader-question mt-0.5 w-full px-2 py-1 border border-slate-200 rounded-lg" placeholder="Question this section answers" value="${escAttr(readerQ)}">
+                    </label>
+                    <label class="block"><span class="font-medium text-slate-600">Keywords / phrases</span>
+                        <input type="text" class="tpl-keywords mt-0.5 w-full px-2 py-1 border border-slate-200 rounded-lg" placeholder="comma-separated" value="${escAttr(keywords)}">
+                    </label>
+                    <label class="block"><span class="font-medium text-slate-600">Content slant</span>
+                        <select class="tpl-content-slant mt-0.5 w-full px-2 py-1 border border-slate-200 rounded-lg bg-white">${slantSel}</select>
+                    </label>
+                    <label class="block"><span class="font-medium text-slate-600">Target words</span>
+                        <input type="number" min="0" max="5000" class="tpl-target-words mt-0.5 w-full px-2 py-1 border border-slate-200 rounded-lg" placeholder="e.g. 200" value="${escAttr(targetWords)}">
+                    </label>
+                </div>
+                <label class="block"><span class="font-medium text-slate-600">Must include</span>
+                    <input type="text" class="tpl-must-include w-full mt-0.5 px-2 py-1 border border-slate-200 rounded-lg" placeholder="e.g. stat, pull quote, comparison table" value="${escAttr(mustInclude)}">
+                </label>
+                <label class="block"><span class="font-medium text-slate-600">Section CTA</span>
+                    <input type="text" class="tpl-cta w-full mt-0.5 px-2 py-1 border border-slate-200 rounded-lg" placeholder="How to close or what to ask the reader" value="${escAttr(cta)}">
+                </label>
+            </div>
+        </div>`;
+    }
+
+    function bindRowEvents(container) {
+        container.querySelectorAll('.tpl-remove-row').forEach((btn) => {
+            btn.addEventListener('click', () => { btn.closest('.tpl-row')?.remove(); });
+        });
+        container.querySelectorAll('.tpl-toggle-meta').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const wrap = btn.closest('.tpl-row');
+                const meta = wrap?.querySelector('.tpl-row-meta');
+                if (!meta) return;
+                meta.classList.toggle('hidden');
+                btn.textContent = meta.classList.contains('hidden') ? 'Details' : 'Hide';
+            });
+        });
+    }
+
+    function collectOutlineRows() {
+        const rows = [];
+        document.querySelectorAll('#tpl-rows .tpl-row').forEach((row) => {
+            const level = row.querySelector('.tpl-level')?.value || 'h2';
+            const title = (row.querySelector('.tpl-title')?.value || '').trim();
+            if (!title) return;
+            const o = { level, title };
+            const intent = (row.querySelector('.tpl-intent')?.value || '').trim();
+            const keywords = (row.querySelector('.tpl-keywords')?.value || '').trim();
+            const cta = (row.querySelector('.tpl-cta')?.value || '').trim();
+            const readerQ = (row.querySelector('.tpl-reader-question')?.value || '').trim();
+            const slant = (row.querySelector('.tpl-content-slant')?.value || '').trim();
+            const mustInclude = (row.querySelector('.tpl-must-include')?.value || '').trim();
+            const tw = (row.querySelector('.tpl-target-words')?.value || '').trim();
+            if (intent) o.intent = intent;
+            if (keywords) o.keywords = keywords;
+            if (cta) o.cta = cta;
+            if (readerQ) o.reader_question = readerQ;
+            if (slant) o.content_slant = slant;
+            if (mustInclude) o.must_include = mustInclude;
+            if (tw) o.target_words = tw;
+            rows.push(o);
+        });
+        return rows;
+    }
+
+    function syncStructureToHidden() {
+        const hidden = document.getElementById('tpl-structure-json');
+        const mode = document.getElementById('tpl-structure-mode')?.value || 'visual';
+        if (!hidden) return;
+        if (mode === 'advanced') {
+            hidden.value = (document.getElementById('tpl-adv-json')?.value || '').trim();
+            return;
+        }
+        const rows = collectOutlineRows();
+        hidden.value = rows.length ? JSON.stringify({ outline: rows }) : '';
+    }
+
+    function setMode(mode) {
+        const sel = document.getElementById('tpl-structure-mode');
+        if (sel) sel.value = mode;
+        const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
+        show('tpl-visual-wrap', mode === 'visual' || mode === 'preset');
+        show('tpl-preset-wrap', mode === 'preset');
+        show('tpl-adv-wrap', mode === 'advanced');
+    }
+
+    async function loadPresetOptions() {
+        const sel = document.getElementById('tpl-preset-id');
+        if (!sel || sel.dataset.loaded) return;
+        const res = await API.get('templates/presets', null, { silent: true });
+        const presets = (res.data && res.data.presets) || [];
+        presets.forEach((p) => {
+            const o = document.createElement('option');
+            o.value = p.id;
+            o.textContent = p.name;
+            o.title = p.description || '';
+            sel.appendChild(o);
+        });
+        sel.dataset.loaded = '1';
+    }
+
+    async function applySelectedPreset() {
+        const id = document.getElementById('tpl-preset-id')?.value;
+        if (!id) { Toast.error('Choose a preset first'); return; }
+        const res = await API.get(`templates/presets/${id}`, null, { silent: true });
+        if (!res.ok || !res.data || !res.data.structure) {
+            Toast.error(res.data?.error || 'Failed to load preset');
+            return;
+        }
+        const outline = res.data.structure.outline;
+        const wrap = document.getElementById('tpl-rows');
+        if (!wrap || !Array.isArray(outline)) return;
+        wrap.innerHTML = '';
+        outline.forEach((item) => {
+            const level = (item.level || 'h2').toLowerCase();
+            const title = item.title || item.text || '';
+            wrap.insertAdjacentHTML('beforeend', tplRowHtml({ ...item, level, title }));
+        });
+        bindRowEvents(wrap);
+        document.getElementById('tpl-structure-mode').value = 'visual';
+        setMode('visual');
+        Toast.success('Preset loaded — edit rows, then Save');
+    }
+
+    function initOutlineFromTemplate(tpl) {
+        const raw = (tpl.structure_json || '').trim();
+        const wrap = document.getElementById('tpl-rows');
+        const adv = document.getElementById('tpl-adv-json');
+        const hidden = document.getElementById('tpl-structure-json');
+        if (!wrap || !hidden) return;
+        wrap.innerHTML = '';
+        if (!raw) {
+            wrap.insertAdjacentHTML('beforeend', tplRowHtml({ level: 'h2', title: '' }));
+            bindRowEvents(wrap);
+            hidden.value = '';
+            if (adv) adv.value = '';
+            setMode('visual');
+            return;
+        }
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) {
+            setMode('advanced');
+            if (adv) adv.value = raw;
+            hidden.value = raw;
+            return;
+        }
+        const rows = [];
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.outline)) {
+            parsed.outline.forEach((item) => {
+                if (typeof item === 'object' && item) {
+                    const level = (item.level || item.type || 'h2').toLowerCase();
+                    const title = item.title || item.text || item.heading_hint || '';
+                    rows.push({ ...item, level, title });
+                }
+            });
+        } else if (Array.isArray(parsed)) {
+            parsed.forEach((item) => {
+                if (typeof item === 'object' && item) {
+                    const level = (String(item.type || item.level || 'h2')).toLowerCase();
+                    const title = item.text || item.title || '';
+                    rows.push({ ...item, level, title });
+                }
+            });
+        }
+        const validLevels = (l) => (['h2', 'h3', 'h4'].includes(l) ? l : 'h2');
+        if (rows.length) {
+            rows.forEach((r) => wrap.insertAdjacentHTML('beforeend', tplRowHtml({ ...r, level: validLevels(r.level) })));
+            bindRowEvents(wrap);
+            setMode('visual');
+            hidden.value = raw;
+            if (adv) adv.value = JSON.stringify(parsed, null, 2);
+        } else {
+            setMode('advanced');
+            if (adv) adv.value = typeof raw === 'string' ? raw : JSON.stringify(parsed, null, 2);
+            hidden.value = raw;
+        }
+    }
+
+    async function load() {
+        LoadingSpinner.show('tpl-table');
+        const res = await API.get('templates');
+        const tpls = API.items(res);
+        DataTable.render('tpl-table', {
+            columns: [
+                { key: 'name', label: 'Name', render: (v) => `<span class="font-medium text-slate-800">${v}</span>` },
+                { key: 'seo_focus', label: 'SEO Focus' },
+                { key: 'default_tone', label: 'Tone' },
+                { key: 'default_length', label: 'Words' },
+            ],
+            data: tpls,
+            actions: [
+                { label: 'Edit', icon: 'solar:pen-2-linear', onClick: (r) => openEditTemplate(r) },
+                { label: 'Delete', icon: 'solar:trash-bin-2-linear', danger: true, onClick: async (r) => {
+                    ConfirmDialog.show(`Delete template "${r.name}"?`, async () => { await API.del(`templates/${r.id}`); load(); }, { danger: true, confirmText: 'Delete' });
+                }},
+            ],
+            emptyText: 'No templates. Create one!',
+        });
+    }
+
+    window.openCreateTemplate = function () {
+        tplModal({}, async (vals) => {
+            const res = await API.post('templates', vals);
+            if (res.ok) { Toast.success('Template created!'); Modal.hide(); load(); }
+            else if (res.data?.error) Toast.error(res.data.error);
+        });
+    };
+    window.openEditTemplate = function (tpl) {
+        tplModal(tpl, async (vals) => {
+            const res = await API.put(`templates/${tpl.id}`, vals);
+            if (res.ok) { Toast.success('Updated!'); Modal.hide(); load(); }
+            else if (res.data?.error) Toast.error(res.data.error);
+        });
+    };
+
+    function tplModal(tpl, onSave) {
+        const fields = [
+            { name: 'name', label: 'Name', required: true, value: tpl.name },
+            { name: 'seo_focus', label: 'SEO Focus', type: 'select', options: ['', 'local', 'general', 'product', 'service'], value: tpl.seo_focus },
+            { name: 'default_tone', label: 'Default Tone', type: 'select', options: ['', 'professional', 'casual', 'friendly', 'authoritative'], value: tpl.default_tone },
+            { name: 'default_length', label: 'Default Word Count', type: 'number', value: tpl.default_length || '1500' },
+        ];
+        const outlineBlock = `
+            <input type="hidden" id="tpl-structure-json" name="structure_json" value="">
+            <div class="space-y-3 border-t border-slate-200 pt-4 mt-2">
+                <div class="flex flex-col gap-1">
+                    <label class="text-xs font-semibold text-slate-800">Article structure</label>
+                    <p class="text-[11px] text-slate-500">Choose a <strong>preset</strong> or build a <strong>visual outline</strong>. Use <strong>Details</strong> per section for intent, keywords, CTA, and more — stored as JSON and turned into writer instructions.</p>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Authoring mode</label>
+                    <select id="tpl-structure-mode" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white">
+                        <option value="visual">Visual outline (section rows)</option>
+                        <option value="preset">Preset library</option>
+                        <option value="advanced">Advanced JSON (manual)</option>
+                    </select>
+                </div>
+                <div id="tpl-preset-wrap" class="hidden space-y-2">
+                    <label class="block text-[11px] font-medium text-slate-600">Preset</label>
+                    <select id="tpl-preset-id" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white">
+                        <option value="">Select a preset…</option>
+                    </select>
+                    <button type="button" id="tpl-apply-preset" class="px-3 py-1.5 text-xs font-medium bg-brand-50 text-brand-800 border border-brand-200 rounded-lg hover:bg-brand-100">Load preset into rows</button>
+                </div>
+                <div id="tpl-visual-wrap" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-medium text-slate-600">Sections (order = article flow)</label>
+                    </div>
+                    <div id="tpl-rows" class="space-y-2 max-h-[22rem] overflow-y-auto pr-1"></div>
+                    <button type="button" id="tpl-add-row" class="text-xs font-medium text-brand-600 hover:text-brand-800">+ Add section</button>
+                </div>
+                <div id="tpl-adv-wrap" class="hidden space-y-2">
+                    <label class="block text-[11px] font-medium text-slate-600">Structure JSON</label>
+                    <textarea id="tpl-adv-json" class="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg" rows="10" placeholder='{"outline":[{"level":"h2","title":"Intro","intent":"Hook the reader","keywords":"problem, solution","target_words":180,"reader_question":"Why now?","content_slant":"persuade","must_include":"one stat","cta":"Subscribe"}]}'></textarea>
+                    <div class="flex gap-2">
+                        <button type="button" id="tpl-format-json" class="px-2.5 py-1 text-[11px] border border-slate-200 rounded-lg hover:bg-slate-50">Format JSON</button>
+                    </div>
+                    <p class="text-[10px] text-slate-500">Invalid JSON is rejected on save. Allowed: JSON <strong>object</strong> or <strong>array</strong> (e.g. <code>{"outline":[...]}</code> or legacy <code>[{"type":"h2","text":"..."}]</code>).</p>
+                </div>
+            </div>`;
+
+        Modal.show(tpl.id ? 'Edit Template' : 'Create Template', FormBuilder.html(fields) + outlineBlock, {
+            width: 'max-w-2xl',
+            footer: `<button type="button" onclick="Modal.hide()" class="px-4 py-2 text-sm text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50">Cancel</button>
+                     <button type="button" id="save-tpl-btn" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Save</button>`,
+        });
+
+        const modeSel = document.getElementById('tpl-structure-mode');
+        modeSel?.addEventListener('change', () => setMode(modeSel.value));
+        document.getElementById('tpl-add-row')?.addEventListener('click', () => {
+            const wrap = document.getElementById('tpl-rows');
+            if (!wrap) return;
+            wrap.insertAdjacentHTML('beforeend', tplRowHtml({ level: 'h2', title: '' }));
+            bindRowEvents(wrap);
+        });
+        document.getElementById('tpl-apply-preset')?.addEventListener('click', () => { applySelectedPreset(); });
+        document.getElementById('tpl-format-json')?.addEventListener('click', () => {
+            const ta = document.getElementById('tpl-adv-json');
+            if (!ta) return;
+            const s = ta.value.trim();
+            if (!s) return;
+            try { ta.value = JSON.stringify(JSON.parse(s), null, 2); Toast.success('Formatted'); }
+            catch (e) { Toast.error('Invalid JSON'); }
+        });
+        document.getElementById('tpl-adv-json')?.addEventListener('input', () => {
+            const h = document.getElementById('tpl-structure-json');
+            if (h && document.getElementById('tpl-structure-mode')?.value === 'advanced') h.value = document.getElementById('tpl-adv-json').value.trim();
+        });
+
+        initOutlineFromTemplate(tpl);
+        loadPresetOptions();
+
+        document.getElementById('save-tpl-btn').addEventListener('click', () => {
+            syncStructureToHidden();
+            const raw = (document.getElementById('tpl-structure-json')?.value || '').trim();
+            if (raw) {
+                try { JSON.parse(raw); } catch (e) {
+                    Toast.error('Structure JSON is invalid: ' + e.message);
+                    return;
+                }
+            }
+            const vals = FormBuilder.getValues(Modal.getBody());
+            vals.structure_json = raw;
+            onSave(vals);
+        });
+    }
+
+    load();
+})();
+</script>
+{% endblock %}

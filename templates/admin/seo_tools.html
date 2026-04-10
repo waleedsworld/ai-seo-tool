@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}SEO Tools{% endblock %}
+{% block nav_seo %}active{% endblock %}
+{% block page_title %}SEO Tools{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">SEO Tools</h1>
+                <p class="text-slate-500 text-sm mt-1">Audit, analyze, and optimize your content for search engines.</p>
+            </div>
+            <button onclick="auditAll()" class="px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200 text-sm font-medium rounded-lg hover:bg-amber-100 flex items-center gap-2">
+                <iconify-icon icon="solar:test-tube-linear" width="16"></iconify-icon>Audit All Blogs
+            </button>
+        </div>
+
+        <div id="seo-tabs"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/topical_map_viz.js"></script>
+<script src="/static/js/admin/seo_tools.js"></script>
+{% endblock %}
+

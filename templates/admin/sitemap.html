@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+{% block title %}Sitemap{% endblock %}
+{% block nav_sitemap %}active{% endblock %}
+{% block page_title %}Sitemap{% endblock %}
+
+{% block content %}
+<div class="p-8 fade-in">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Sitemap</h1>
+                <p class="text-slate-500 text-sm mt-1">Manage your XML sitemap for search engine indexing.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/sitemap.xml" target="_blank" class="px-4 py-2 text-sm font-medium border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                    <iconify-icon icon="solar:link-round-linear" width="16"></iconify-icon>View XML
+                </a>
+                <button onclick="rebuildSitemap()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg shadow-sm flex items-center gap-2">
+                    <iconify-icon icon="solar:refresh-linear" width="16"></iconify-icon>Rebuild
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div id="sm-stats" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- Add URL -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle p-4 flex items-end gap-3">
+            <div class="flex-1">
+                <label class="block text-xs font-medium text-slate-700 mb-1.5">Add Custom URL</label>
+                <input id="add-url-input" type="text" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" placeholder="https://example.com/custom-page">
+            </div>
+            <button onclick="addSitemapUrl()" class="px-4 py-2 text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Add</button>
+        </div>
+
+        <!-- Entries Table -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+            <div id="sm-table"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async function () {
+    async function load() {
+        // Stats
+        const statsRes = await API.get('sitemap/stats', null, { silent: true });
+        const s = statsRes.data || {};
+        document.getElementById('sm-stats').innerHTML = [
+            KpiCard('Total URLs', s.total_entries || 0, 'solar:sitemap-linear', 'bg-indigo-50 text-indigo-600'),
+            KpiCard('Indexed', s.indexed_entries || 0, 'solar:check-circle-linear', 'bg-blue-50 text-blue-600'),
+            KpiCard('Robots.txt', 'Active', 'solar:file-text-linear', 'bg-emerald-50 text-emerald-600'),
+        ].join('');
+
+        // Entries
+        LoadingSpinner.show('sm-table');
+        const res = await API.get('sitemap');
+        const entries = API.items(res);
+        DataTable.render('sm-table', {
+            columns: [
+                { key: 'url', label: 'URL', render: (v) => `<a href="${v}" target="_blank" class="text-blue-600 hover:underline text-xs">${v || ''}</a>` },
+                { key: 'lastmod', label: 'Last Modified', render: (v) => `<span class="text-xs text-slate-400">${v || '--'}</span>` },
+                { key: 'priority', label: 'Priority' },
+                { key: 'changefreq', label: 'Frequency' },
+            ],
+            data: entries,
+            actions: [
+                { label: 'Delete', icon: 'solar:trash-bin-2-linear', danger: true, onClick: async (r) => { await API.del(`sitemap/${r.id}`); load(); } },
+            ],
+            emptyText: 'No sitemap entries. Rebuild to index published content.',
+        });
+    }
+
+    window.rebuildSitemap = async function () {
+        Toast.info('Rebuilding sitemap...');
+        const res = await API.post('sitemap/rebuild');
+        if (res.ok) { Toast.success('Sitemap rebuilt!'); load(); }
+    };
+
+    window.addSitemapUrl = async function () {
+        const url = document.getElementById('add-url-input').value;
+        if (!url) { Toast.error('URL required'); return; }
+        const res = await API.post('sitemap/add', { url });
+        if (res.ok) { Toast.success('URL added!'); document.getElementById('add-url-input').value = ''; load(); }
+    };
+
+    load();
+})();
+</script>
+{% endblock %}
+
