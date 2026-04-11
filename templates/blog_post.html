@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="{{ blog.language or 'en' }}" {% if blog.language == 'ar' %}dir="rtl"{% endif %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO Meta Tags -->
+    <title>{{ blog.meta_title or blog.title }}</title>
+    <meta name="description" content="{{ blog.meta_description }}">
+    <meta name="keywords" content="{{ blog.target_keyword }}{% if blog.secondary_keywords %}, {{ blog.secondary_keywords }}{% endif %}">
+    <meta name="author" content="{{ author.name if author else brand.name if brand else '' }}">
+    <link rel="canonical" href="{{ blog.canonical_url }}">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ blog.og_title or blog.meta_title or blog.title }}">
+    <meta property="og:description" content="{{ blog.og_description or blog.meta_description }}">
+    <meta property="og:url" content="{{ blog.canonical_url }}">
+    {% if blog.og_image %}<meta property="og:image" content="{{ blog.og_image }}">{% endif %}
+    {% if brand %}<meta property="og:site_name" content="{{ brand.name }}">{% endif %}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ blog.og_title or blog.meta_title }}">
+    <meta name="twitter:description" content="{{ blog.og_description or blog.meta_description }}">
+
+    <!-- Geo Tags for Local SEO -->
+    {% if blog.geo_region %}<meta name="geo.region" content="{{ blog.geo_region }}">{% endif %}
+    {% if blog.geo_placename %}<meta name="geo.placename" content="{{ blog.geo_placename }}">{% endif %}
+    {% if blog.geo_position %}<meta name="geo.position" content="{{ blog.geo_position }}">
+    <meta name="ICBM" content="{{ blog.geo_position | replace(';', ', ') }}">{% endif %}
+
+    <!-- Hreflang -->
+    {% if blog.hreflang_en %}<link rel="alternate" hreflang="en" href="{{ blog.hreflang_en }}">{% endif %}
+    {% if blog.hreflang_ar %}<link rel="alternate" hreflang="ar" href="{{ blog.hreflang_ar }}">{% endif %}
+    {% if blog.hreflang_en %}<link rel="alternate" hreflang="x-default" href="{{ blog.hreflang_en }}">{% endif %}
+
+    <!-- AMP -->
+    {% if blog.amp_enabled == 'true' %}
+    <link rel="amphtml" href="{{ blog.canonical_url }}/amp">
+    {% endif %}
+
+    <!-- Schema.org JSON-LD -->
+    {% if schemas %}
+    {% for schema in schemas %}
+    <script type="application/ld+json">{{ schema | tojson }}</script>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/blog.css">
+
+    <!-- Article Meta -->
+    <meta property="article:published_time" content="{{ blog.published_at }}">
+    <meta property="article:modified_time" content="{{ blog.updated_at }}">
+    {% if blog.tags %}
+    {% for tag in blog.tags.split(', ') %}
+    <meta property="article:tag" content="{{ tag }}">
+    {% endfor %}
+    {% endif %}
+</head>
+<body>
+    {% if is_draft_preview %}
+    <div class="draft-preview-banner" role="status" style="background:#fef3c7;color:#92400e;padding:10px 16px;text-align:center;font-size:14px;border-bottom:1px solid #fcd34d;">
+        Preview mode — this post is not shown at the public URL until published. <a href="/admin/blogs/{{ blog.id }}/edit" style="color:#b45309;font-weight:600;">Back to editor</a>
+    </div>
+    {% endif %}
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol itemscope itemtype="https://schema.org/BreadcrumbList">
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <a itemprop="item" href="{{ base_url }}"><span itemprop="name">Home</span></a>
+                <meta itemprop="position" content="1">
+            </li>
+            {% if brand %}
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <a itemprop="item" href="{{ base_url }}/{{ brand.slug }}"><span itemprop="name">{{ brand.name }}</span></a>
+                <meta itemprop="position" content="2">
+            </li>
+            {% endif %}
+            {% if category %}
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <a itemprop="item" href="{{ base_url }}/category/{{ category.slug }}"><span itemprop="name">{{ category.name }}</span></a>
+                <meta itemprop="position" content="3">
+            </li>
+            {% endif %}
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <span itemprop="name">{{ blog.title }}</span>
+                <meta itemprop="position" content="{{ 4 if category else 3 }}">
+            </li>
+        </ol>
+    </nav>
+
+    <article class="blog-article" itemscope itemtype="https://schema.org/Article">
+        <header class="article-header">
+            {% if blog.featured_image %}
+            <img src="{{ blog.featured_image }}" alt="{{ blog.image_alt_text or blog.title }}"
+                 class="featured-image" itemprop="image">
+            {% endif %}
+
+            <div class="article-meta">
+                {% if category %}<a href="{{ base_url }}/category/{{ category.slug }}" class="category-badge">{{ category.name }}</a>{% endif %}
+                <time datetime="{{ blog.published_at }}" itemprop="datePublished">{{ blog.published_at[:10] if blog.published_at else '' }}</time>
+                <span class="reading-time">{{ blog.reading_time }} min read</span>
+                <span class="word-count">{{ blog.word_count }} words</span>
+            </div>
+        </header>
+
+        <div class="article-content" itemprop="articleBody">
+            {{ blog.content_html | safe }}
+        </div>
+
+        <!-- FAQ Section -->
+        {% if faqs %}
+        <section class="faq-section" itemscope itemtype="https://schema.org/FAQPage">
+            <h2>Frequently Asked Questions</h2>
+            {% for faq in faqs %}
+            <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <h3 itemprop="name">{{ faq.question }}</h3>
+                <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                    <p itemprop="text">{{ faq.answer }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- Tags -->
+        {% if blog.tags %}
+        <div class="tags-section">
+            <strong>Tags:</strong>
+            {% for tag in blog.tags.split(', ') %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Author Box -->
+        {% if author %}
+        <div class="author-box" itemscope itemtype="https://schema.org/Person">
+            {% if author.avatar_url %}<img src="{{ author.avatar_url }}" alt="{{ author.name }}" class="author-avatar">{% endif %}
+            <div class="author-info">
+                <span class="author-name" itemprop="name">{{ author.name }}</span>
+                {% if author.bio %}<p class="author-bio" itemprop="description">{{ author.bio }}</p>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- NAP for Local SEO -->
+        {% if brand and (brand.nap_name or brand.name) %}
+        <div class="nap-section" itemscope itemtype="https://schema.org/LocalBusiness">
+            <h3>Contact <span itemprop="name">{{ brand.nap_name or brand.name }}</span></h3>
+            {% if brand.nap_address or brand.address %}
+            <p itemprop="address">{{ brand.nap_address or brand.address }}</p>
+            {% endif %}
+            {% if brand.nap_phone or brand.phone %}
+            <p>Phone: <a href="tel:{{ brand.nap_phone or brand.phone }}" itemprop="telephone">{{ brand.nap_phone or brand.phone }}</a></p>
+            {% endif %}
+            {% if brand.email %}
+            <p>Email: <a href="mailto:{{ brand.email }}" itemprop="email">{{ brand.email }}</a></p>
+            {% endif %}
+            {% if brand.website %}
+            <p>Website: <a href="{{ brand.website }}" itemprop="url" target="_blank">{{ brand.website }}</a></p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </article>
+
+    <!-- Related Blogs -->
+    {% if related_blogs %}
+    <section class="related-blogs">
+        <h2>Related Articles</h2>
+        <div class="related-grid">
+            {% for related in related_blogs[:4] %}
+            <a href="{{ base_url }}/{{ brand.slug if brand else 'blog' }}/{{ related.slug }}" class="related-card">
+                <h3>{{ related.title }}</h3>
+                <p>{{ related.excerpt[:120] }}...</p>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <footer class="site-footer">
+        <p>&copy; {{ brand.name if brand else 'SEO Blog' }} {{ now_year }}. All rights reserved.</p>
+    </footer>
+
+    <!-- Analytics Tracking Script -->
+    <script src="/static/js/blog.js"></script>
+    <script>
+        if (typeof BlogTracker !== 'undefined') {
+            BlogTracker.init({
+                blogId: '{{ blog.id }}',
+                brandId: '{{ blog.brand_id }}',
+                pageUrl: '{{ blog.canonical_url }}',
+                trackingEndpoint: '{{ base_url }}/api/analytics/track'
+            });
+        }
+    </script>
+</body>
+</html>
+

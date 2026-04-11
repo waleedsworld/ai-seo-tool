@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased bg-slate-50 text-slate-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SEO Tool - Workspace Dashboard</title>
+    
+    <!-- Typography: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Icons: Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        }
+                    },
+                    boxShadow: {
+                        'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        'float': '0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom UI Tweaks */
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animation Utilities */
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Ranges & Toggles */
+        input[type="range"] { -webkit-appearance: none; background: transparent; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #4f46e5; margin-top: -6px; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        input[type="range"]::-webkit-slider-runnable-track { width: 100%; height: 4px; background: #e2e8f0; border-radius: 2px; }
+        
+        .editor-content:focus { outline: none; }
+        
+        /* Hide sections initially */
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        
+        /* Glass effect */
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- 
+      LAYOUT SHELL 
+      Sidebar + Main Content 
+    -->
+
+    <!-- Left Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between flex-shrink-0 z-20 transition-all duration-300">
+        <!-- Brand & Workspace Switcher -->
+        <div class="p-4 border-b border-slate-100">
+            <div class="flex items-center gap-2 mb-4 text-slate-900">
+                <div class="w-6 h-6 rounded bg-brand-600 flex items-center justify-center text-white">
+                    <iconify-icon icon="solar:atom-linear" width="16"></iconify-icon>
+                </div>
+                <span class="font-semibold tracking-tight text-sm">AI SEO Tool</span>
+            </div>
+            
+            <!-- Workspace Dropdown Trigger -->
+            <button class="w-full flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors group">
+                <div class="flex items-center gap-2 overflow-hidden">
+                    <div class="w-5 h-5 rounded-sm bg-indigo-100 text-brand-600 flex items-center justify-center text-[10px] font-bold">S</div>
+                    <div class="flex flex-col items-start truncate">
+                        <span class="text-xs font-medium text-slate-800 leading-tight">SaaS Workspace</span>
+                        <span class="text-[10px] text-slate-500">Software Sales</span>
+                    </div>
+                </div>
+                <iconify-icon icon="solar:alt-arrow-down-linear" class="text-slate-400 group-hover:text-slate-600" width="14"></iconify-icon>
+            </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+            <div class="px-2 pb-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Workspace</div>
+            
+            <button onclick="switchView('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all" id="nav-dashboard">
+                <iconify-icon icon="solar:widget-2-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                Overview
+            </button>
+            
+            <button onclick="switchView('pages')" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all" id="nav-pages">
+                <iconify-icon icon="solar:document-add-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                Pages
+            </button>
+
+            <button onclick="switchView('analytics')" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all" id="nav-analytics">
+                <iconify-icon icon="solar:chart-square-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                Analytics
+            </button>
+
+            <div class="mt-6 px-2 pb-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Discovery</div>
+
+            <button class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all">
+                <iconify-icon icon="solar:test-tube-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                SEO Lab
+                <span class="ml-auto bg-brand-50 text-brand-600 text-[10px] px-1.5 py-0.5 rounded font-medium">86</span>
+            </button>
+
+            <button class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all">
+                <iconify-icon icon="solar:magnifer-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                Keywords
+            </button>
+
+            <div class="mt-6 px-2 pb-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Infrastructure</div>
+
+            <button class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all">
+                <iconify-icon icon="solar:sitemap-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                Sitemap
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 group transition-all">
+                <iconify-icon icon="solar:transfer-horizontal-linear" class="text-slate-400 group-hover:text-brand-600 transition-colors" width="18"></iconify-icon>
+                Redirects
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-4 border-t border-slate-100">
+            <div class="flex items-center gap-3">
+                <img src="https://ui-avatars.com/api/?name=Alex+Morgan&background=random&size=32" class="w-8 h-8 rounded-full border border-slate-200" alt="Profile">
+                <div class="flex flex-col">
+                    <span class="text-xs font-medium text-slate-800">Alex Morgan</span>
+                    <span class="text-[10px] text-slate-500">Senior Editor</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full bg-slate-50 relative overflow-hidden">
+        
+        <!-- Top Bar -->
+        <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-10 flex-shrink-0">
+            <!-- Breadcrumbs / Context -->
+            <div class="flex items-center gap-2 text-sm text-slate-500" id="breadcrumbs">
+                <span class="hover:text-slate-800 cursor-pointer">SaaS Workspace</span>
+                <iconify-icon icon="solar:alt-arrow-right-linear" width="12" class="opacity-50"></iconify-icon>
+                <span class="text-slate-800 font-medium" id="page-title">Overview</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3">
+                <!-- Command Palette Trigger -->
+                <button class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-400 hover:border-slate-300 transition-colors">
+                    <iconify-icon icon="solar:magnifer-linear" width="14"></iconify-icon>
+                    Search or type command...
+                    <span class="ml-2 px-1 py-0.5 bg-white border border-slate-200 rounded text-[10px]">⌘K</span>
+                </button>
+
+                <button class="relative p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                    <iconify-icon icon="solar:bell-linear" width="20"></iconify-icon>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                </button>
+
+                <button class="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-md text-xs font-medium shadow-sm shadow-brand-100 transition-all">
+                    <iconify-icon icon="solar:add-circle-linear" width="16"></iconify-icon>
+                    Create
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW: DASHBOARD (OVERVIEW) -->
+        <section id="view-dashboard" class="view-section active flex-1 overflow-y-auto p-8 fade-in">
+            <div class="max-w-6xl mx-auto space-y-8">
+                
+                <!-- Welcome -->
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Good morning, Alex.</h1>
+                    <p class="text-slate-500 text-sm mt-1">Here's what's happening with your software content workspace today.</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-subtle">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                                <iconify-icon icon="solar:eye-linear" width="20"></iconify-icon>
+                            </div>
+                            <span class="text-[10px] font-medium text-emerald-600 flex items-center gap-1 bg-emerald-50 px-1.5 py-0.5 rounded-full">
+                                <iconify-icon icon="solar:arrow-right-up-linear" width="10"></iconify-icon> 12%
+                            </span>
+                        </div>
+                        <div class="text-2xl font-semibold text-slate-900 tracking-tight">18,420</div>
+                        <div class="text-xs text-slate-500 mt-1">Total Pageviews (30d)</div>
+                    </div>
+
+                    <!-- Stat Card 2 -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-subtle">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                <iconify-icon icon="solar:mouse-circle-linear" width="20"></iconify-icon>
+                            </div>
+                            <span class="text-[10px] font-medium text-indigo-600 flex items-center gap-1 bg-indigo-50 px-1.5 py-0.5 rounded-full">
+                                <iconify-icon icon="solar:arrow-right-up-linear" width="10"></iconify-icon> 5.4%
+                            </span>
+                        </div>
+                        <div class="text-2xl font-semibold text-slate-900 tracking-tight">3,980</div>
+                        <div class="text-xs text-slate-500 mt-1">Organic Clicks</div>
+                    </div>
+
+                    <!-- Stat Card 3 -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-subtle">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+                                <iconify-icon icon="solar:medal-star-linear" width="20"></iconify-icon>
+                            </div>
+                            <span class="text-[10px] font-medium text-slate-500 flex items-center gap-1 bg-slate-50 px-1.5 py-0.5 rounded-full">
+                                Avg
+                            </span>
+                        </div>
+                        <div class="text-2xl font-semibold text-slate-900 tracking-tight">76/100</div>
+                        <div class="text-xs text-slate-500 mt-1">Overall SEO Health</div>
+                    </div>
+
+                    <!-- Stat Card 4 (Action) -->
+                    <div class="bg-gradient-to-br from-brand-600 to-indigo-700 p-4 rounded-xl border border-transparent shadow-subtle text-white relative overflow-hidden group cursor-pointer" onclick="switchView('editor')">
+                        <iconify-icon icon="solar:stars-minimalistic-linear" class="absolute -right-4 -bottom-4 text-white opacity-20 transform group-hover:scale-110 transition-transform" width="100"></iconify-icon>
+                        <div class="relative z-10">
+                            <div class="text-sm font-medium opacity-90 mb-2">Suggested Action</div>
+                            <div class="text-lg font-semibold leading-tight mb-4">Improve "Best CRM Software 2026"</div>
+                            <button class="text-xs bg-white/20 hover:bg-white/30 backdrop-blur-sm px-3 py-1.5 rounded border border-white/20 transition-colors">Open Editor &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Pages Table -->
+                <div class="bg-white border border-slate-200 rounded-xl shadow-subtle overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-slate-900">Recent Content</h3>
+                        <button class="text-xs text-brand-600 hover:text-brand-700 font-medium" onclick="switchView('pages')">View all</button>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-medium text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-6 py-3 font-medium">Page Title</th>
+                                <th class="px-6 py-3 font-medium">Status</th>
+                                <th class="px-6 py-3 font-medium">Location</th>
+                                <th class="px-6 py-3 font-medium">SEO Score</th>
+                                <th class="px-6 py-3 font-medium text-right">Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50 transition-colors group cursor-pointer" onclick="switchView('editor')">
+                                <td class="px-6 py-3">
+                                    <div class="font-medium text-slate-900 group-hover:text-brand-600 transition-colors">Best Project Management Software 2026</div>
+                                    <div class="text-[10px] text-slate-400">/blog/best-project-management-software</div>
+                                </td>
+                                <td class="px-6 py-3">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Published
+                                    </span>
+                                </td>
+                                <td class="px-6 py-3 text-slate-600 text-xs">SaaS / PM Tools</td>
+                                <td class="px-6 py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-emerald-500 w-[86%]"></div>
+                                        </div>
+                                        <span class="text-xs font-medium text-slate-700">86</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-1 text-slate-600">
+                                        <iconify-icon icon="solar:eye-linear" width="12"></iconify-icon> 4.1k
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors cursor-pointer">
+                                <td class="px-6 py-3">
+                                    <div class="font-medium text-slate-900">Best Digital Marketing Agency</div>
+                                    <div class="text-[10px] text-slate-400">/blog/best-digital-marketing-agency</div>
+                                </td>
+                                <td class="px-6 py-3">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-100">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Draft
+                                    </span>
+                                </td>
+                                <td class="px-6 py-3 text-slate-600 text-xs">JLT</td>
+                                <td class="px-6 py-3">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-amber-500 w-[72%]"></div>
+                                        </div>
+                                        <span class="text-xs font-medium text-slate-700">72</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-3 text-right text-slate-400 text-xs">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: BLOG EDITOR (THE WOW MOMENT) -->
+        <section id="view-editor" class="view-section h-full flex flex-col fade-in bg-white">
+            
+            <!-- Editor Toolbar -->
+            <div class="h-12 border-b border-slate-200 flex items-center justify-between px-4 bg-white flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <button class="p-1.5 hover:bg-slate-100 rounded text-slate-500" onclick="switchView('dashboard')">
+                        <iconify-icon icon="solar:arrow-left-linear" width="18"></iconify-icon>
+                    </button>
+                    <div class="h-4 w-px bg-slate-200"></div>
+                    <span class="text-xs font-medium text-slate-400">Autosaved 14:02</span>
+                </div>
+                
+                <div class="flex items-center gap-2 bg-slate-100 p-0.5 rounded-lg">
+                    <button class="px-3 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-slate-900">Edit</button>
+                    <button class="px-3 py-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900">Preview</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                     <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 border border-slate-200 hover:bg-slate-50" onclick="showToast('RTL Preview Mode Active (Arabic)')">
+                        <iconify-icon icon="solar:global-linear" width="14"></iconify-icon>
+                        EN/AR
+                    </button>
+                    <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-brand-600 text-white shadow-sm hover:bg-brand-700" onclick="showPublishModal()">
+                        Publish
+                        <iconify-icon icon="solar:plain-3-linear" width="14"></iconify-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3-Panel Layout -->
+            <div class="flex-1 flex overflow-hidden">
+                
+                <!-- 1. Outline Panel (Left) -->
+                <div class="w-60 border-r border-slate-200 bg-slate-50 overflow-y-auto hidden lg:block">
+                    <div class="p-4">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Structure</h4>
+                        <ul class="space-y-1 text-sm">
+                            <li class="px-2 py-1.5 bg-white border border-slate-200 rounded text-brand-600 font-medium text-xs flex items-center justify-between shadow-sm cursor-pointer">
+                                <span>H1: Intro</span>
+                                <iconify-icon icon="solar:menu-dots-linear" class="text-slate-300"></iconify-icon>
+                            </li>
+                            <li class="pl-4 px-2 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs cursor-pointer truncate">H2: Why teams switch to...</li>
+                            <li class="pl-4 px-2 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs cursor-pointer truncate">H2: Top Features</li>
+                            <li class="pl-6 px-2 py-1.5 text-slate-500 hover:bg-slate-100 rounded text-xs cursor-pointer truncate">H3: Web Design</li>
+                            <li class="pl-6 px-2 py-1.5 text-slate-500 hover:bg-slate-100 rounded text-xs cursor-pointer truncate">H3: Cloud Solutions</li>
+                            <li class="pl-4 px-2 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs cursor-pointer truncate">H2: Cost in 2026</li>
+                            <li class="pl-4 px-2 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs cursor-pointer truncate">H2: FAQ</li>
+                        </ul>
+
+                        <div class="mt-8">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Assets</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="aspect-square bg-slate-200 rounded border border-slate-300 flex items-center justify-center text-slate-400 hover:bg-slate-100 cursor-pointer">
+                                    <iconify-icon icon="solar:gallery-add-linear" width="20"></iconify-icon>
+                                </div>
+                                <div class="aspect-square bg-slate-200 rounded border border-slate-300 flex items-center justify-center text-slate-400 hover:bg-slate-100 cursor-pointer">
+                                    <iconify-icon icon="solar:chart-linear" width="20"></iconify-icon>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Main Editor (Center) -->
+                <div class="flex-1 overflow-y-auto bg-white relative">
+                    <div class="max-w-3xl mx-auto py-12 px-8">
+                        
+                        <!-- Page Metadata -->
+                        <div class="mb-8 space-y-4">
+                            <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                                <span class="px-2 py-0.5 bg-slate-100 rounded border border-slate-200">SaaS</span>
+                                <span class="px-2 py-0.5 bg-slate-100 rounded border border-slate-200">Project Management</span>
+                            </div>
+                            <input type="text" value="Best Project Management Software of 2026 (Reviewed)" class="w-full text-4xl font-serif font-semibold text-slate-900 border-none focus:ring-0 p-0 placeholder-slate-300 tracking-tight" placeholder="Page Title">
+                            <p class="text-lg text-slate-500 font-light leading-relaxed">Everything you need to know about choosing the right project management software — features, pricing, and honest comparisons.</p>
+                        </div>
+
+                        <hr class="border-slate-100 mb-8">
+
+                        <!-- Editor Content -->
+                        <div class="prose prose-slate prose-lg max-w-none editor-content" contenteditable="true">
+                            <h2>Why teams are switching to modern project management software</h2>
+                            <p>In an era of distributed teams and remote-first work, <strong>project management software</strong> has become the backbone of high-performing organizations. Choosing the right tool can mean the difference between shipping on time and constant delays.</p>
+                            
+                            <!-- Embedded "Component" -->
+                            <div class="my-6 p-4 bg-indigo-50 border border-indigo-100 rounded-lg not-prose flex items-start gap-3">
+                                <iconify-icon icon="solar:lightbulb-linear" class="text-indigo-600 mt-1" width="24"></iconify-icon>
+                                <div>
+                                    <h4 class="font-semibold text-indigo-900 text-sm">Pro Tip: Free Trial First</h4>
+                                    <p class="text-xs text-indigo-700 mt-1">Most top-tier project management tools offer a 14–30 day free trial. Always test with your actual team before committing to a paid plan.</p>
+                                </div>
+                            </div>
+
+                            <h2>Top Web Development Services</h2>
+                            <p>When looking for a partner, consider these core competencies:</p>
+                            <ul>
+                                <li>Custom React/Next.js Applications</li>
+                                <li>E-commerce (Shopify/Magento) localized for AED</li>
+                                <li>Arabic RTL layout optimization</li>
+                            </ul>
+                            
+                            <p>Choosing the right stack is crucial for SEO performance in the region.</p>
+                        </div>
+                        
+                        <!-- Floating AI Action -->
+                        <button class="absolute bottom-8 right-8 bg-white border border-slate-200 shadow-float text-slate-700 px-4 py-2 rounded-full flex items-center gap-2 hover:border-brand-300 hover:text-brand-600 transition-all z-10" onclick="showDiffModal()">
+                            <iconify-icon icon="solar:magic-stick-3-linear" width="16"></iconify-icon>
+                            <span class="text-xs font-medium">Improve Selection with AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. SEO Assistant (Right) -->
+                <div class="w-80 border-l border-slate-200 bg-white flex flex-col flex-shrink-0">
+                    <!-- Score Header -->
+                    <div class="p-5 border-b border-slate-100 bg-slate-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500 uppercase">Optimization Score</span>
+                            <span class="text-xs font-medium text-emerald-600">Good</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="relative w-12 h-12 flex items-center justify-center">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                    <path class="text-slate-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                                    <path class="text-emerald-500" stroke-dasharray="86, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" />
+                                </svg>
+                                <span class="absolute text-sm font-bold text-slate-800">86</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="text-[10px] text-slate-500 mb-1">Keyword: <strong class="text-slate-700">web development dubai</strong></div>
+                                <div class="w-full bg-slate-200 rounded-full h-1.5">
+                                    <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 86%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEO Tabs -->
+                    <div class="flex-1 overflow-y-auto">
+                        <!-- Critical Issues -->
+                        <div class="p-4 border-b border-slate-100">
+                            <h5 class="text-xs font-bold text-rose-500 mb-3 flex items-center gap-2">
+                                <iconify-icon icon="solar:danger-triangle-linear"></iconify-icon>
+                                Critical Issues (2)
+                            </h5>
+                            <div class="space-y-2">
+                                <div class="flex items-start gap-2 p-2 bg-rose-50 rounded border border-rose-100 cursor-pointer hover:bg-rose-100">
+                                    <div class="mt-0.5 min-w-[14px]"><input type="checkbox" class="accent-rose-500 w-3 h-3"></div>
+                                    <div class="text-xs text-rose-800 leading-snug">Meta description is too long (172/160 chars).</div>
+                                </div>
+                                <div class="flex items-start gap-2 p-2 bg-rose-50 rounded border border-rose-100 cursor-pointer hover:bg-rose-100">
+                                    <div class="mt-0.5 min-w-[14px]"><input type="checkbox" class="accent-rose-500 w-3 h-3"></div>
+                                    <div class="text-xs text-rose-800 leading-snug">Missing exact keyword in first 100 words.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Improvements -->
+                        <div class="p-4">
+                            <h5 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
+                                <iconify-icon icon="solar:check-circle-linear" class="text-emerald-500"></iconify-icon>
+                                Improvements
+                            </h5>
+                            <div class="space-y-3">
+                                <!-- Item -->
+                                <div class="group">
+                                    <div class="flex items-center justify-between text-xs text-slate-600 mb-1">
+                                        <span>Keyword Density</span>
+                                        <span class="text-slate-400">1.2%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-1.5 rounded-full">
+                                        <div class="bg-emerald-400 h-1.5 rounded-full" style="width: 60%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion Item -->
+                                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                                    <button class="w-full flex items-center justify-between p-2.5 bg-slate-50 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                                        <span>Internal Links</span>
+                                        <div class="flex items-center gap-1">
+                                            <span class="bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded text-[10px]">3 New</span>
+                                            <iconify-icon icon="solar:alt-arrow-down-linear"></iconify-icon>
+                                        </div>
+                                    </button>
+                                    <div class="p-2.5 bg-white border-t border-slate-100 space-y-2">
+                                        <div class="flex items-center justify-between text-xs p-1.5 border border-dashed border-slate-200 rounded hover:bg-slate-50">
+                                            <span class="text-slate-600 truncate max-w-[140px]">Link to: <strong>Digital Marketing</strong></span>
+                                            <button class="text-brand-600 hover:underline">Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Readability -->
+                                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                                    <button class="w-full flex items-center justify-between p-2.5 bg-slate-50 text-xs font-medium text-slate-700">
+                                        <span>Readability</span>
+                                        <span class="text-emerald-600">Grade 8</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: ANALYTICS -->
+        <section id="view-analytics" class="view-section overflow-y-auto p-8 fade-in">
+             <div class="max-w-6xl mx-auto space-y-6">
+                 <div class="flex items-center justify-between">
+                     <h2 class="text-xl font-semibold tracking-tight text-slate-900">Page Performance</h2>
+                     <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-1">
+                         <button class="px-3 py-1 rounded text-xs font-medium bg-slate-100 text-slate-900">30 Days</button>
+                         <button class="px-3 py-1 rounded text-xs font-medium text-slate-500 hover:bg-slate-50">7 Days</button>
+                     </div>
+                 </div>
+
+                 <!-- Heatmap / Scroll Depth Visualization -->
+                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                     <!-- Left: Detail Metrics -->
+                     <div class="lg:col-span-1 space-y-4">
+                         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-subtle">
+                             <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Engagement</h3>
+                             <div class="space-y-4">
+                                 <div>
+                                     <div class="flex justify-between text-sm mb-1">
+                                         <span class="text-slate-600">Avg. Time on Page</span>
+                                         <span class="font-medium text-slate-900">1m 34s</span>
+                                     </div>
+                                     <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-brand-500 h-1.5 rounded-full" style="width: 70%"></div></div>
+                                 </div>
+                                 <div>
+                                     <div class="flex justify-between text-sm mb-1">
+                                         <span class="text-slate-600">Scroll Depth</span>
+                                         <span class="font-medium text-slate-900">62%</span>
+                                     </div>
+                                     <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-amber-500 h-1.5 rounded-full" style="width: 62%"></div></div>
+                                 </div>
+                             </div>
+                         </div>
+                         
+                         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-subtle">
+                             <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Traffic by Emirate</h3>
+                             <div class="flex items-center gap-4">
+                                 <!-- Simple Donut Chart Representation -->
+                                 <div class="relative w-20 h-20 rounded-full border-8 border-slate-100 border-t-brand-500 border-r-brand-300 border-b-brand-100 transform -rotate-45"></div>
+                                 <div class="space-y-1 text-xs">
+                                     <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-brand-500"></div> SaaS (52%)</div>
+                                     <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-brand-300"></div> DevTools (31%)</div>
+                                     <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-brand-100"></div> E-commerce (12%)</div>
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+
+                     <!-- Right: Scroll Map Visual -->
+                     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-subtle overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="text-sm font-semibold text-slate-900">Click Heatmap & Scroll Drop-off</h3>
+                            <button class="text-xs text-brand-600">View Full Report</button>
+                        </div>
+                        <div class="flex-1 bg-slate-50 relative p-8 flex justify-center overflow-hidden">
+                            <!-- Simulated Web Page Thumbnail -->
+                            <div class="w-[300px] bg-white shadow-lg border border-slate-200 rounded text-[6px] text-slate-300 p-4 space-y-2 relative opacity-90 scale-100 origin-top">
+                                <div class="w-1/2 h-2 bg-slate-800 rounded mb-4"></div> <!-- Title -->
+                                <div class="w-full h-1 bg-slate-200 rounded"></div>
+                                <div class="w-full h-1 bg-slate-200 rounded"></div>
+                                <div class="w-3/4 h-1 bg-slate-200 rounded mb-2"></div>
+                                <div class="w-full h-20 bg-slate-100 rounded mb-2"></div> <!-- Image -->
+                                <div class="w-full h-1 bg-slate-200 rounded"></div>
+                                <div class="w-full h-1 bg-slate-200 rounded"></div>
+                                
+                                <!-- Heatmap Overlays -->
+                                <div class="absolute top-10 right-8 w-6 h-6 bg-red-500/40 rounded-full blur-sm"></div>
+                                <div class="absolute top-20 left-10 w-8 h-8 bg-red-500/50 rounded-full blur-md"></div>
+                                <div class="absolute bottom-10 right-1/2 w-10 h-10 bg-orange-400/40 rounded-full blur-md"></div>
+
+                                <!-- Scroll Line -->
+                                <div class="absolute top-[62%] left-0 right-0 border-t-2 border-dashed border-rose-500 flex items-center justify-end px-2">
+                                    <span class="bg-rose-500 text-white px-1 rounded text-[8px]">Avg. Drop-off</span>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                 </div>
+             </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS & OVERLAYS -->
+
+    <!-- AI Diff Modal -->
+    <div id="diff-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center fade-in">
+        <div class="bg-white w-[900px] h-[600px] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+                <div class="flex items-center gap-3">
+                    <div class="p-1.5 bg-brand-100 text-brand-600 rounded">
+                        <iconify-icon icon="solar:magic-stick-3-linear" width="20"></iconify-icon>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">AI Optimization Suggestion</h3>
+                        <p class="text-xs text-slate-500">Improving clarity and keyword density for "Best CRM Software"</p>
+                    </div>
+                </div>
+                <button onclick="hideDiffModal()" class="text-slate-400 hover:text-slate-600"><iconify-icon icon="solar:close-circle-linear" width="24"></iconify-icon></button>
+            </div>
+
+            <!-- Comparison View -->
+            <div class="flex-1 flex overflow-hidden">
+                <!-- Original -->
+                <div class="flex-1 border-r border-slate-200 p-6 overflow-y-auto bg-slate-50">
+                    <div class="uppercase text-[10px] font-bold text-slate-400 mb-2 tracking-wider">Original</div>
+                    <div class="prose prose-sm prose-slate opacity-70">
+                        <p class="bg-red-50 text-red-900 line-through decoration-red-300">Choosing the right stack is crucial for SEO performance in the region.</p>
+                    </div>
+                </div>
+                <!-- Suggested -->
+                <div class="flex-1 p-6 overflow-y-auto bg-white">
+                    <div class="uppercase text-[10px] font-bold text-emerald-500 mb-2 tracking-wider">Suggestion</div>
+                    <div class="prose prose-sm prose-slate">
+                        <p class="bg-emerald-50 text-emerald-900 p-1 rounded border border-emerald-100">Highlighting real user reviews and G2/Capterra ratings—like mentioning "4.8/5 from 2,000+ reviews"—significantly boosts conversion rates for software comparison pages.</p>
+                        <div class="mt-4 flex gap-2">
+                            <span class="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-500">Added: "ranking high"</span>
+                            <span class="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-500">Added: "Next.js"</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end gap-3">
+                <button onclick="hideDiffModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Reject</button>
+                <button onclick="applyDiff()" class="px-4 py-2 rounded-lg text-sm font-medium bg-brand-600 text-white shadow hover:bg-brand-700 transition-colors">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Publish Modal -->
+    <div id="publish-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center fade-in">
+        <div class="bg-white w-[400px] rounded-xl shadow-2xl p-6">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Ready to Publish?</h3>
+            <div class="space-y-3 mb-6">
+                <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
+                    <input type="checkbox" checked class="accent-brand-600 w-4 h-4">
+                    <span class="text-sm text-slate-700">Submit to Google Search Console</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
+                    <input type="checkbox" checked class="accent-brand-600 w-4 h-4">
+                    <span class="text-sm text-slate-700">Share to LinkedIn (Alex)</span>
+                </label>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('publish-modal').classList.add('hidden')" class="flex-1 py-2 text-sm font-medium text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50">Cancel</button>
+                <button onclick="publishAction()" class="flex-1 py-2 text-sm font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm">Publish Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50">
+        <iconify-icon icon="solar:check-circle-linear" class="text-emerald-400" width="20"></iconify-icon>
+        <span class="text-sm font-medium" id="toast-msg">Action Successful</span>
+    </div>
+
+    <!-- Logic -->
+    <script>
+        // Navigation Logic
+        function switchView(viewName) {
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show target section
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            // Update Breadcrumbs
+            const titleMap = {
+                'dashboard': 'Overview',
+                'editor': 'Blog Editor',
+                'analytics': 'Analytics',
+                'pages': 'Pages'
+            };
+            document.getElementById('page-title').innerText = titleMap[viewName];
+
+            // Reset nav styles
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-slate-50', 'text-slate-900');
+                el.classList.add('text-slate-600');
+                el.querySelector('iconify-icon').classList.remove('text-brand-600');
+            });
+
+            // Set active nav style (simple match)
+            const activeNav = document.getElementById(`nav-${viewName}`);
+            if(activeNav) {
+                activeNav.classList.add('bg-slate-50', 'text-slate-900');
+                activeNav.classList.remove('text-slate-600');
+                activeNav.querySelector('iconify-icon').classList.add('text-brand-600');
+            }
+        }
+
+        // Modal Logic
+        function showDiffModal() {
+            document.getElementById('diff-modal').classList.remove('hidden');
+        }
+        function hideDiffModal() {
+            document.getElementById('diff-modal').classList.add('hidden');
+        }
+        function applyDiff() {
+            hideDiffModal();
+            showToast('AI suggestions applied successfully.');
+        }
+
+        function showPublishModal() {
+            document.getElementById('publish-modal').classList.remove('hidden');
+        }
+        
+        function publishAction() {
+            document.getElementById('publish-modal').classList.add('hidden');
+            showToast('Page published to SaaS Workspace!');
+        }
+
+        // Toast Logic
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            switchView('dashboard'); // Start at dashboard
+        });
+    </script>
+</body>
+</html>

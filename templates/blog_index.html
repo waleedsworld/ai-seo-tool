@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Blog</title>
+    <meta name="description" content="{{ description }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="stylesheet" href="/static/css/blog.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>{{ title }}</h1>
+        {% if description %}<p class="site-description">{{ description }}</p>{% endif %}
+    </header>
+
+    <main class="blog-listing">
+        {% for blog in blogs %}
+        <article class="blog-card">
+            {% if blog.featured_image %}
+            <img src="{{ blog.featured_image }}" alt="{{ blog.image_alt_text or blog.title }}" class="card-image">
+            {% endif %}
+            <div class="card-content">
+                <h2><a href="{{ base_url }}/{{ brand_slug }}/{{ blog.slug }}">{{ blog.title }}</a></h2>
+                <p class="card-excerpt">{{ blog.excerpt[:200] if blog.excerpt else '' }}</p>
+                <div class="card-meta">
+                    <time>{{ blog.published_at[:10] if blog.published_at else blog.created_at[:10] }}</time>
+                    <span>{{ blog.reading_time }} min read</span>
+                    {% if blog.target_keyword %}<span class="card-keyword">{{ blog.target_keyword }}</span>{% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+
+        {% if not blogs %}
+        <p class="no-results">No blog posts found.</p>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; {{ title }} {{ now_year }}. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+

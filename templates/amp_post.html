@@ -1,0 +1,67 @@
+<!doctype html>
+<html amp lang="{{ blog.language or 'en' }}">
+<head>
+    <meta charset="utf-8">
+    <script async src="https://cdn.ampproject.org/v0.js"></script>
+    <title>{{ blog.meta_title or blog.title }}</title>
+    <link rel="canonical" href="{{ blog.canonical_url }}">
+    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+    <meta name="description" content="{{ blog.meta_description }}">
+
+    <!-- Schema.org -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "{{ blog.meta_title or blog.title }}",
+        "datePublished": "{{ blog.published_at }}",
+        "dateModified": "{{ blog.updated_at }}"
+        {% if author %},
+        "author": {"@type": "Person", "name": "{{ author.name }}"}
+        {% endif %}
+        {% if brand %},
+        "publisher": {"@type": "Organization", "name": "{{ brand.name }}"}
+        {% endif %}
+    }
+    </script>
+
+    <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style>
+    <noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+
+    <style amp-custom>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 800px; margin: 0 auto; padding: 16px; line-height: 1.7; color: #333; }
+        h1 { font-size: 1.8em; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin-top: 2em; }
+        .meta { color: #666; font-size: 0.9em; margin-bottom: 2em; }
+        .faq-item h3 { font-size: 1.1em; }
+        .faq-item p { color: #555; }
+    </style>
+</head>
+<body>
+    <article>
+        <header>
+            <div class="meta">
+                <time>{{ blog.published_at[:10] if blog.published_at else '' }}</time>
+                | {{ blog.reading_time }} min read
+            </div>
+        </header>
+
+        <div class="content">
+            {{ blog.content_html | safe }}
+        </div>
+
+        {% if faqs %}
+        <section class="faq-section">
+            <h2>FAQ</h2>
+            {% for faq in faqs %}
+            <div class="faq-item">
+                <h3>{{ faq.question }}</h3>
+                <p>{{ faq.answer }}</p>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </article>
+</body>
+</html>
+

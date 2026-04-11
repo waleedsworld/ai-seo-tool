@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ category.seo_title or category.name }} | Blog</title>
+    <meta name="description" content="{{ category.meta_description or category.description }}">
+    <link rel="canonical" href="{{ base_url }}/category/{{ category.slug }}">
+    <link rel="stylesheet" href="/static/css/blog.css">
+</head>
+<body>
+    <nav class="breadcrumbs">
+        <a href="{{ base_url }}">Home</a> &gt;
+        <span>{{ category.name }}</span>
+    </nav>
+
+    <header class="page-header">
+        <h1>{{ category.name }}</h1>
+        {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+    </header>
+
+    <main class="blog-listing">
+        {% for blog in blogs %}
+        <article class="blog-card">
+            <h2><a href="{{ blog.canonical_url or '#' }}">{{ blog.title }}</a></h2>
+            <p>{{ blog.excerpt[:200] if blog.excerpt else '' }}</p>
+            <div class="card-meta">
+                <time>{{ blog.published_at[:10] if blog.published_at else '' }}</time>
+                <span>{{ blog.reading_time }} min read</span>
+            </div>
+        </article>
+        {% endfor %}
+
+        {% if not blogs %}
+        <p class="no-results">No blog posts in this category yet.</p>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; SEO Blog {{ now_year }}.</p>
+    </footer>
+</body>
+</html>
+
