@@ -1,5 +1,6 @@
 """CSV utility helpers for backup, migration, etc."""
 
+import csv
 import os
 import shutil
 from datetime import datetime, timezone
@@ -20,11 +21,20 @@ def backup_csv(filename):
     return dst
 
 
+def _is_csv_file(name):
+    """True only for real CSV data files.
+
+    Skips hidden files and macOS AppleDouble companions (``._name.csv``),
+    which show up on exFAT/SMB volumes and are not valid UTF-8.
+    """
+    return name.endswith(".csv") and not name.startswith(".")
+
+
 def backup_all():
     """Backup all CSV files."""
     backed_up = []
     for f in os.listdir(Config.CSV_DB_PATH):
-        if f.endswith(".csv"):
+        if _is_csv_file(f):
             result = backup_csv(f)
             if result:
                 backed_up.append(result)
@@ -38,17 +48,21 @@ def get_db_stats():
     if not os.path.exists(csv_dir):
         return stats
     for f in os.listdir(csv_dir):
-        if f.endswith(".csv"):
-            filepath = os.path.join(csv_dir, f)
-            size = os.path.getsize(filepath)
-            with open(filepath, 'r') as fh:
-                lines = sum(1 for _ in fh) - 1  # subtract header
-            stats[f] = {
-                "file": f,
-                "size_bytes": size,
-                "size_readable": _format_size(size),
-                "records": max(0, lines),
-            }
+        if not _is_csv_file(f):
+            continue
+        filepath = os.path.join(csv_dir, f)
+        size = os.path.getsize(filepath)
+        # Count real CSV records, not physical lines: fields that contain
+        # newlines (e.g. blog HTML/markdown) span multiple lines and would
+        # otherwise inflate the count. Tolerate stray bytes over a hard 500.
+        with open(filepath, "r", encoding="utf-8", errors="replace", newline="") as fh:
+            rows = sum(1 for _ in csv.reader(fh)) - 1  # subtract header
+        stats[f] = {
+            "file": f,
+            "size_bytes": size,
+            "size_readable": _format_size(size),
+            "records": max(0, rows),
+        }
     return stats
 
 
