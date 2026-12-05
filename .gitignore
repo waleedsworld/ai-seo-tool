@@ -42,3 +42,9 @@ tests/selenium_error_log.json
 
 # Claude
 .claude/
+# logicpacks:start
+.logicpacks/private/
+.logicpacks/.state/
+.lp-mock/
+.env.lp
+# logicpacks:end

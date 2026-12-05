@@ -1,0 +1,46 @@
+protocol: "1.1"
+kind: repo
+name: ai-seo-tool
+summary: Agentic SEO content studio (18 agents, Flask API, admin UI, hosted blog). Runs with real LLM keys or local stateful mocks.
+repo:
+  url: "https://github.com/waleedsworld/ai-seo-tool"
+  default_branch: main
+run:
+  setup: "python3 -m pip install -r requirements.txt"
+  start: "FLASK_PORT=${PORT} FLASK_DEBUG=false python3 app.py"
+  port: 8000
+  health_url: "http://127.0.0.1:${PORT}/health"
+services:
+  - name: groq
+    provider: openai-compatible
+    key: GROQ_API_KEY
+    hosts: [api.groq.com]
+    base_url_env: GROQ_BASE_URL
+    modes: [real, mock]
+  - name: openai
+    provider: openai
+    key: OPENAI_API_KEY
+    hosts: [api.openai.com]
+    base_url_env: OPENAI_BASE_URL
+    modes: [real, mock]
+  - name: openrouter
+    provider: openai-compatible
+    key: OPENROUTER_API_KEY
+    hosts: [openrouter.ai]
+    base_url_env: OPENROUTER_BASE_URL
+    modes: [real, mock]
+  - name: anthropic
+    provider: anthropic
+    key: ANTHROPIC_API_KEY
+    hosts: [api.anthropic.com, api.kiro.cheap]
+    base_url_env: ANTHROPIC_BASE_URL
+    modes: [real, mock]
+  - name: firecrawl
+    provider: firecrawl
+    key: FIRECRAWL_API_KEY
+    hosts: [api.firecrawl.dev]
+    base_url_env: FIRECRAWL_BASE_URL
+    modes: [real, mock]
+skills: skills/
+rules: rules.yaml
+private_part: false

@@ -1,0 +1,19 @@
+code:
+  - id: generate-route
+    path: routes/blogs.py
+    symbol: generate_blog
+    lines: [117, 138]
+    sha256: 85a28779788a110d370deb5c59a5b6d2c2b782f8c6047ac605f90026dc9c3b3e
+    role: entry
+  - id: llm-provider
+    path: agents/base_agent.py
+    symbol: LLMProvider
+    lines: [13, 72]
+    sha256: c24b13c66868d78bb1f115740d95d0615c47088476b5c0e781236811b28c0d35
+    role: calls-llm
+  - id: blog-writer
+    path: agents/blog_writer.py
+    symbol: write_blog
+    lines: [15, 23]
+    sha256: a482a658ff84f80cc897a1f741f4046f84d04a904232f39cd0f45bed93d6833b
+    role: writes

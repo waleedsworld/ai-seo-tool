@@ -10,6 +10,8 @@ writes for any brand, niche, or language.
 No database to install, no build step, no cloud lock-in. It runs on a folder of CSV files and a
 single `python app.py`. Bring an LLM key when you want it to write; everything else works out of the box.
 
+<p align="center"><img src="docs/media/dashboard.png" alt="AI SEO Tool dashboard: posts with live SEO scores, status and a generate button" width="880"></p>
+
 ---
 
 ## ✨ What's inside
@@ -204,6 +206,29 @@ ai-seo-tool/
 - Backups are a folder copy away: `POST /api/db/backup` snapshots every CSV for you.
 
 ---
+
+## Run it as a pack
+
+This repo carries a [LogicPacks](https://logicpacks.io) repo pack: `.logicpacks/` (Pack Protocol 1.1 manifest, rules and a
+Super Skill) plus an `AGENTS.md` block, so any coding agent can run it and change it safely. No account needed.
+
+```sh
+uvx logicpacks@latest add github.com/waleedsworld/ai-seo-tool --clone
+cd ai-seo-tool
+./lp-mock.sh &        # local stateful mock for any LLM key you do not have
+./lp-run.sh python3 app.py   # http://127.0.0.1:8000/admin
+```
+
+Keys (all optional): `GROQ_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `FIRECRAWL_API_KEY`.
+Without them every LLM call goes to the local mock, so you can click through the whole pipeline for free.
+
+Or open [logicpacks.io/waleedsworld/ai-seo-tool](https://logicpacks.io/waleedsworld/ai-seo-tool) to see it as a pack.
+
+---
+
+## 📄 License
+
+[MIT](LICENSE).
 
 ## 🛠️ Built with
 

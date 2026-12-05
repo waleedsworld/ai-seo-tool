@@ -1,0 +1,23 @@
+version: 1
+protected:
+  - paths: ["csv_db/**"]
+    level: no-touch
+    why: Runtime data (your brands and posts). Never commit it.
+  - paths: ["agents/base_agent.py"]
+    level: maintainer-review
+    why: Provider order, fallback and timeouts for every agent live here.
+forbidden:
+  - name: no-hardcoded-keys
+    regex: "(sk-|gsk_|sk-or-)[A-Za-z0-9]{16,}"
+    level: failure
+    why: Keys come from the environment only.
+  - name: new-dependency
+    pattern: new dependency
+    level: needs-approval
+required_checks:
+  - name: unit
+    run: "python3 -m pytest -q tests --ignore=tests/e2e --ignore=tests/test_selenium_full.py --ignore=tests/test_record_demo.py --ignore=tests/test_full_flow.py"
+limits: {max_files_changed: 40, max_lines: 2000}
+agents:
+  must_read: [generate-seo-blog]
+  ask_before: [changing the CSV schema, auto-publishing]
